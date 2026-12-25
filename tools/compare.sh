@@ -25,7 +25,7 @@ mkdir -p "$out"
 if [ ! -x "$real/$prog" ]; then
   mkdir -p "$top/build-real"
   cmake -DSRC="$top/fox" -DDST="$real" -P "$top/cmake/copy-autotools-tree.cmake"
-  (cd "$real" && ./configure --without-xft --without-xshm --without-shape --without-xcursor \
+  (cd "$real" && ./configure --with-xft --without-xshm --without-shape --without-xcursor \
      --without-xrender --without-xrandr --without-xfixes --without-xinput --with-opengl=no \
      --disable-shared --enable-static > ../configure.log && make -j"$(nproc)" > ../build.log)
 fi

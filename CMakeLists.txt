@@ -29,6 +29,20 @@ if (NOT EXISTS "${MQ_LIBDIR}/libmotif-on-qt.a")
                        "or set MOTIF_ON_QT_PREFIX")
 endif ()
 message (STATUS "motif-on-qt Xlib: ${MQ_LIBDIR}")
+# motif-on-qt's Xft (Qt fonts, fontconfig patterns): xfe needs a FOX with it
+pkg_check_modules (MQ_XFT QUIET xft)
+if (MQ_XFT_FOUND AND EXISTS "${MQ_LIBDIR}/libXft.so")
+  set (FOX_XFT --with-xft)
+  set (FOX_CPPFLAGS "-I${MQ_INCLUDEDIR}")
+  foreach (d ${MQ_XFT_INCLUDE_DIRS})
+    string (APPEND FOX_CPPFLAGS " -I${d}")
+  endforeach ()
+  message (STATUS "Xft: motif-on-qt's")
+else ()
+  set (FOX_XFT --without-xft)
+  set (FOX_CPPFLAGS "-I${MQ_INCLUDEDIR}")
+  message (STATUS "Xft: no (motif-on-qt built without fontconfig)")
+endif ()
 
 ProcessorCount (NCPU)
 if (NCPU EQUAL 0)
@@ -38,14 +52,14 @@ endif ()
 set (FOX_SRC "${CMAKE_BINARY_DIR}/fox-src")
 
 # Static only: a shared libFOX would carry its own copy of the static
-# motif-on-qt and the program a second one. Optional X extensions are off:
-# motif-on-qt implements core Xlib (Xft, XShm, XRandR ... would be the real
-# client libraries talking to a server that is not there).
+# motif-on-qt and the program a second one. Xft is motif-on-qt's own; the
+# other X extensions are off (XShm, XRandR ... would be the real client
+# libraries talking to a server that is not there).
 set (FOX_CONFIGURE
   ./configure
-  "CPPFLAGS=-I${MQ_INCLUDEDIR}" "LDFLAGS=-L${MQ_LIBDIR}"
+  "CPPFLAGS=${FOX_CPPFLAGS}" "LDFLAGS=-L${MQ_LIBDIR}"
   --x-includes=${MQ_INCLUDEDIR} --x-libraries=${MQ_LIBDIR}
-  --without-xft --without-xshm --without-shape --without-xcursor
+  ${FOX_XFT} --without-xshm --without-shape --without-xcursor
   --without-xrender --without-xrandr --without-xfixes --without-xinput
   --with-opengl=no --disable-shared --enable-static
   --prefix=${CMAKE_INSTALL_PREFIX}
@@ -84,6 +98,9 @@ install (CODE "execute_process (COMMAND make install WORKING_DIRECTORY \"${FOX_S
 enable_testing ()
 set (FOX_LIB "${FOX_SRC}/src/.libs/libFOX-1.6.a")
 set (FOX_DEPLIBS -L${MQ_LIBDIR} -lX11 -lXext jpeg png tiff z bz2 pthread dl rt)
+if (MQ_XFT_FOUND)
+  list (PREPEND FOX_DEPLIBS -L${MQ_LIBDIR} -lXft)
+endif ()
 
 add_executable (greyicon tests/greyicon.cpp)
 add_dependencies (greyicon fox)

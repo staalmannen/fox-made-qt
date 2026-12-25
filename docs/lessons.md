@@ -5,10 +5,15 @@
 - Static only. A shared libFOX links its own copy of the static
   motif-on-qt, the program a second one: two Xlib and Qt states, a crash at
   start.
-- Configure FOX without every X extension (Xft, XShm, XShape, XCursor,
-  XRender, XRandR, XFixes, XInput) and without OpenGL: those are the real
-  client libraries, which would talk to an X server with motif-on-qt's
-  Display. motif-on-qt also refuses them to a program's `dlopen`.
+- Configure FOX without the X extensions (XShm, XShape, XCursor, XRender,
+  XRandR, XFixes, XInput) and without OpenGL: those are the real client
+  libraries, which would talk to an X server with motif-on-qt's Display.
+  motif-on-qt also refuses them to a program's `dlopen`.
+- Xft is the exception: motif-on-qt implements it (Qt fonts, fontconfig
+  patterns), and xfe will not build against a FOX without it. FOX's
+  configure hard-codes `-I/usr/include/freetype2`; the build passes
+  FreeType's real include path from xft.pc too. Our own test programs need
+  `-lXft` before `-lX11`, as fox.pc says.
 - FOX's autotools have no maintainer mode: in a git checkout, where file
   times are arbitrary, make reruns aclocal and automake. The build copies
   the tree and sets the generated files' times in order.

@@ -75,10 +75,13 @@ QT_QPA_PLATFORM=offscreen MOTIFQT_SCRIPT="wait 1000; shot adie.png; quit" adie
 
 ## Not included
 
-- Xft (anti-aliased fonts through the X server), XShm, XRandR, XInput,
-  XCursor, shaped windows and OpenGL: they are X extensions, and FOX is
-  built without them. Text uses core-font names, which motif-on-qt draws
-  with Qt's fonts.
+- XShm, XRandR, XInput, XCursor, shaped windows and OpenGL: they are X
+  extensions, and FOX is built without them.
+
+Text goes through Xft, as in most FOX builds: motif-on-qt has its own Xft
+on Qt fonts, with the real fontconfig choosing them, so fonts and sizes
+are those of real FOX. A motif-on-qt built without fontconfig gives a FOX
+with core fonts (still drawn with Qt's fonts).
 - FOX 1.7 (the development series) is not here.
 
 ## Licence
