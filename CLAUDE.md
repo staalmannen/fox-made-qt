@@ -1,0 +1,44 @@
+# FOX made Qt (fox-made-qt)
+
+The genuine FOX 1.6 toolkit (`fox/`, unmodified) built on motif-on-qt's
+Xlib, so FOX programs run on Qt 6 without X11. FOX draws its own widgets
+with core Xlib, so this repository holds the build, tests and comparison;
+the Xlib itself lives in motif-on-qt.
+
+## Commands
+
+```bash
+cmake -B build && cmake --build build -j8 && ctest --test-dir build
+```
+
+motif-on-qt must be installed first (`MOTIF_ON_QT_PREFIX`, default
+/usr/local). Headless runs: `QT_QPA_PLATFORM=offscreen MOTIFQT_SCRIPT="wait
+1000; shot x.png; quit" build/fox-src/adie/adie`. Side by side with the
+real X11 build: `tools/compare.sh adie/adie` (Xvfb, ImageMagick).
+
+## Layout
+
+- `fox/` FOX 1.6.57 as released; never edit it
+- `CMakeLists.txt` copies `fox/` to `build/fox-src`, runs FOX's configure
+  (static only, X extensions and OpenGL off) and make; `cmake --install`
+  runs make install and fixes the installed fox.pc
+- `cmake/copy-autotools-tree.cmake` the copy, with generated files' times
+  put in order (git does not keep them; make would rerun automake)
+- `tests/greyicon.cpp` our check through FOX's API; smoke tests run FOX's
+  apps and test programs headless
+- `tools/compare.sh` real X11 build vs ours
+
+## Conventions
+
+- Fix gaps in motif-on-qt's Xlib (`src/xlib.cpp`, `src/xconn.cpp`), with a
+  check in its `tests/xlib.c`; never patch `fox/`
+- After a motif-on-qt change: install it, delete the FOX binaries in
+  `build/fox-src` (make does not track the installed library) and rebuild
+- Verify against real FOX: `tools/compare.sh`, screenshots side by side
+- Commits end with the session attribution trailers; no model names in
+  commits; push to `main`
+
+## More
+
+- docs/lessons.md - pitfalls found the hard way
+- motif-on-qt's docs/testing.md - `MOTIFQT_SCRIPT` commands

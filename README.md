@@ -1,1 +1,87 @@
 # fox-made-qt
+
+The genuine [FOX toolkit](http://fox-toolkit.org) 1.6, unmodified, built on
+[motif-on-qt](https://github.com/staalmannen/motif-on-qt)'s Xlib, so FOX
+programs compile as usual and run on Qt 6, without X11: on Wayland, on
+any platform Qt runs on, or headless.
+
+FOX draws every widget itself with plain Xlib calls (lines, rectangles,
+text, images), so it looks exactly as it does on X11: the same toolkit,
+just without the X server. The sister projects take the other route for
+toolkits that do hand widgets to the system:
+[gtk-made-qt](https://github.com/staalmannen/gtk-made-qt) for GTK and
+motif-on-qt for Motif and Athena.
+
+## What is here
+
+- `fox/` FOX 1.6.57 exactly as released (Debian's `fox1.6_1.6.57.orig.tar.gz`,
+  sha256 `812066cd…a860d235`): the library, its applications Adie (editor),
+  Calculator, PathFinder (file manager) and Shutterbug (screenshots), its
+  test programs and documentation
+- `CMakeLists.txt` builds it against an installed motif-on-qt with FOX's
+  own configure and make, and runs the tests
+- `tests/` our checks; `tools/compare.sh` puts a program built here next to
+  the same program built against the real X11
+
+Gaps found in Xlib are fixed in motif-on-qt, never in `fox/`.
+
+## Building
+
+motif-on-qt has to be installed first (by default in `/usr/local`; it puts
+its Xlib in `lib/motif-on-qt`, away from the system's). Then:
+
+```bash
+cmake -B build && cmake --build build -j8 && ctest --test-dir build
+```
+
+```bash
+sudo cmake --install build
+```
+
+`-DMOTIF_ON_QT_PREFIX=/opt/mq` points at another motif-on-qt install,
+`-DCMAKE_INSTALL_PREFIX` sets where FOX goes. FOX needs libjpeg, libpng,
+libtiff, zlib and bzip2 development files.
+
+It installs, without touching a system FOX:
+
+- `lib/fox-made-qt/libFOX-1.6.a`, `libCHART-1.6.a`, `pkgconfig/fox.pc`
+- `lib/fox-made-qt/bin/`: `fox-config`, `reswrap`, `adie`, `calculator`,
+  `PathFinder`, `shutterbug`
+- `include/fox-made-qt/fox-1.6/`, `share/fox-made-qt/` (manual pages, docs)
+
+## Building FOX programs
+
+Use FOX's own tools from that directory, as with any FOX:
+
+```bash
+g++ hello.cpp -o hello $(/usr/local/lib/fox-made-qt/bin/fox-config --cflags --libs)
+```
+
+```bash
+PKG_CONFIG_PATH=/usr/local/lib/fox-made-qt/pkgconfig ./configure
+```
+
+The library is static only (motif-on-qt is a static library too, and a
+shared libFOX would carry a second copy of it), so programs need nothing
+of FOX or X11 at run time: only Qt and the image libraries.
+
+## Running headless
+
+```bash
+QT_QPA_PLATFORM=offscreen MOTIFQT_SCRIPT="wait 1000; shot adie.png; quit" adie
+```
+
+`MOTIFQT_SCRIPT` is motif-on-qt's test script (see its docs/testing.md).
+
+## Not included
+
+- Xft (anti-aliased fonts through the X server), XShm, XRandR, XInput,
+  XCursor, shaped windows and OpenGL: they are X extensions, and FOX is
+  built without them. Text uses core-font names, which motif-on-qt draws
+  with Qt's fonts.
+- FOX 1.7 (the development series) is not here.
+
+## Licence
+
+FOX is LGPL 2.1 with the FOX Library Licence addendum (`fox/LICENSE`,
+`fox/LICENSE_ADDENDUM`). Our files are LGPL 2.1 or later (`LICENSE.LGPL`).

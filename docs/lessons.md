@@ -1,0 +1,40 @@
+# Lessons
+
+## Building
+
+- Static only. A shared libFOX links its own copy of the static
+  motif-on-qt, the program a second one: two Xlib and Qt states, a crash at
+  start.
+- Configure FOX without every X extension (Xft, XShm, XShape, XCursor,
+  XRender, XRandR, XFixes, XInput) and without OpenGL: those are the real
+  client libraries, which would talk to an X server with motif-on-qt's
+  Display. motif-on-qt also refuses them to a program's `dlopen`.
+- FOX's autotools have no maintainer mode: in a git checkout, where file
+  times are arbitrary, make reruns aclocal and automake. The build copies
+  the tree and sets the generated files' times in order.
+- FOX's fox.pc lists no `-L${libdir}` (it assumes /usr/lib) and puts X11
+  in `Libs.private`; installed under lib/fox-made-qt and static only, a
+  plain `pkg-config --libs fox` would not link. The install step fixes it;
+  `fox-config --libs` was right already.
+- make does not know about the installed motif-on-qt: after changing it,
+  delete the FOX binaries so they are linked again.
+
+## Xlib gaps FOX found (fixed in motif-on-qt)
+
+- `XGetWMColormapWindows`, `XReconfigureWMWindow`.
+- Icon masks are depth-1 `ZPixmap` images written with a GC whose colours
+  are both all ones: only `XYBitmap` takes the GC's colours.
+- Greyed icons are drawn with `XCopyPlane` in `GXandInverted`, then `GXor`;
+  QPainter has only some of X's raster operations.
+- Window properties must keep their type and format.
+- FOX waits in `select()` on the connection without a timeout, and looks
+  for events with `XCheckWindowEvent` between `XEventsQueued` and that
+  `select()`: such a call must start motif-on-qt's watch on the connection
+  again, or the program sleeps for good (seen now and then, mostly with
+  tests in parallel).
+
+## Comparing with real FOX
+
+- Xvfb has only 75 dpi bitmap fonts. FOX asks for 9 point at 100 dpi;
+  real FOX settles for a 12-pixel Helvetica, ours scales to 12.5 pixels.
+  A pixel of difference in text height is that.
