@@ -64,3 +64,18 @@
   runs later, as a chore; a context menu runs at once (its pane is often on
   the stack of a `runModalWhileShown` caller, gone by the next chore).
 - FOX paints nothing while a modal Qt menu runs: `FXApp::repaint` first.
+
+## Qt's look under FOX
+
+- FOX's colours come from the registry's SETTINGS section; entries put in
+  unmarked (`FXStringDict::replace(key, value, false)`) are used but never
+  written back to the user's foxrc.
+- `FXColor` is 0xAABBGGRR on little-endian machines: take components with
+  `FXREDVAL`/`FXGREENVAL`/`FXBLUEVAL`, never by shifting.
+- FXButton and friends call the frame functions (`drawDoubleRaisedRectangle`
+  ...) directly, with the default button's frame one pixel in; our hook
+  draws Qt's bevel over the whole widget when the rectangle covers it.
+- FXPacker has its own copies of FXFrame's frame functions; both files are
+  replaced.
+- xfe's foxhacks.cpp replaces FOX's widget drawing with its own theme, so
+  the Qt look does not reach xfe.

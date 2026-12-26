@@ -60,6 +60,18 @@ can be swapped for Qt's, one source file at a time, without touching
 - **Tooltips**: `FXToolTip` shows Qt's tooltip (`qt/src/FXToolTip.cpp`),
   with FOX's own timing (tooltip pause and time) deciding when.
   `MOTIFQT_TOOLKIT_TOOLTIPS=1` brings FOX's own back.
+- **Look**: FOX's colours (base, field, text, selection, tooltip, edges)
+  default to Qt's palette (`qt/src/FXRegistry.cpp`) unless a foxrc sets
+  them; FOX never writes them back to the user's settings. Buttons,
+  toggle, menu and arrow buttons and option menus are drawn as Qt's push
+  buttons (tool buttons in toolbar style), text fields, spinners, combo
+  and list boxes as Qt's fields, other sunken frames as Qt's frame; raised
+  panels such as tool bars and status bars are flat, as in Qt
+  (`qt/src/FXFrame.cpp`, `FXPacker.cpp`, `fmq_look.h`, with motif-on-qt's
+  `mq_style.h`). Groove and ridge frames (group boxes), check and radio
+  boxes, scroll bars and sliders stay FOX's. `MOTIFQT_TOOLKIT_LOOK=1`
+  brings FOX's own look back. xfe keeps its own look: it replaces FOX's
+  button drawing itself and keeps its colours in its own settings.
 
 `MOTIFQT_TOOLKIT_DIALOGS=1` brings FOX's own dialogs back at run time,
 `-DFMQ_QT_DIALOGS=OFF` at build time. xfe has dialogs of its own (its
