@@ -51,6 +51,9 @@ else ()
   message (STATUS "Xft: no (motif-on-qt built without fontconfig)")
 endif ()
 
+# FOX's automake Makefiles want GNU make (make is BSD make on some systems)
+find_program (FOX_MAKE NAMES gmake make REQUIRED)
+
 ProcessorCount (NCPU)
 if (NCPU EQUAL 0)
   set (NCPU 4)
@@ -82,7 +85,7 @@ ExternalProject_Add (fox
     ${CMAKE_COMMAND} -DSRC=${CMAKE_SOURCE_DIR}/fox -DDST=${FOX_SRC}
                      -P ${CMAKE_SOURCE_DIR}/cmake/copy-autotools-tree.cmake
     COMMAND ${FOX_CONFIGURE}
-  BUILD_COMMAND make -j${NCPU}
+  BUILD_COMMAND ${FOX_MAKE} -j${NCPU}
   INSTALL_COMMAND ""
   BUILD_ALWAYS 1
   LOG_CONFIGURE 1)
@@ -91,7 +94,7 @@ ExternalProject_Add (fox
 # The installed fox.pc then gets -L${libdir} (upstream assumes /usr/lib)
 # and its private libraries in Libs: libFOX is static only, so a plain
 # "pkg-config --libs fox" has to link it (fox-config --libs already does).
-install (CODE "execute_process (COMMAND make install WORKING_DIRECTORY \"${FOX_SRC}\" RESULT_VARIABLE rc)
+install (CODE "execute_process (COMMAND ${FOX_MAKE} install WORKING_DIRECTORY \"${FOX_SRC}\" RESULT_VARIABLE rc)
                if (rc)
                  message (FATAL_ERROR \"make install failed\")
                endif ()
