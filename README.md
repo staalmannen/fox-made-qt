@@ -73,12 +73,13 @@ needs, so a Makefile that says only `-lFOX-1.6` links too.
 viewer, package and archive tools) builds unmodified:
 
 ```bash
-PATH=/usr/local/lib/fox-made-qt/bin:$PATH \
-PKG_CONFIG_PATH=/usr/local/lib/fox-made-qt/pkgconfig:/usr/local/lib/motif-on-qt/pkgconfig \
-./configure --disable-sn --without-xrandr \
-  CPPFLAGS="-I/usr/local/include/motif-on-qt -I/usr/local/include/fox-made-qt $(pkg-config --cflags freetype2)" \
-  LDFLAGS="-L/usr/local/lib/fox-made-qt -L/usr/local/lib/motif-on-qt -Wl,--allow-multiple-definition"
+eval "$(fox-made-qt-env)"
+LDFLAGS="$LDFLAGS -Wl,--allow-multiple-definition" ./configure --disable-sn --without-xrandr
 ```
+
+`fox-made-qt-env` (installed in `bin/`) puts fox-config first on PATH and
+sets CPPFLAGS, LDFLAGS and PKG_CONFIG_PATH for fox-made-qt and motif-on-qt;
+`fox-made-qt-env make` runs one command with them.
 
 - `--disable-sn` (startup notification needs xcb) and `--without-xrandr`
   (the real client library) leave out X extensions;

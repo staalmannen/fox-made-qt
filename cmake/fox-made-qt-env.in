@@ -1,0 +1,26 @@
+#!/bin/sh
+# Build FOX programs against fox-made-qt (FOX 1.6 on motif-on-qt's Xlib).
+#
+#   eval "$(fox-made-qt-env)"      set CPPFLAGS, LDFLAGS, PKG_CONFIG_PATH, PATH
+#   fox-made-qt-env ./configure    run one command with them set
+#
+# fox-config, the FOX headers and -lFOX-1.6 come from fox-made-qt; -lX11,
+# -lXext, -lXft (and pkg-config x11, xft) resolve to motif-on-qt's.
+libdir="@FMQ_LIBDIR@"
+includedir="@FMQ_INCLUDEDIR@"
+mqlibdir="@MQ_LIBDIR@"
+mqincludedir="@MQ_INCLUDEDIR@"
+pcpath="$libdir/pkgconfig:$mqlibdir/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+# Xft.h includes FreeType's headers
+xft=$(PKG_CONFIG_PATH="$pcpath" pkg-config --cflags xft 2>/dev/null)
+cppflags="-I$includedir -I$mqincludedir${xft:+ $xft}${CPPFLAGS:+ $CPPFLAGS}"
+ldflags="-L$libdir -L$mqlibdir${LDFLAGS:+ $LDFLAGS}"
+path="$libdir/bin:$PATH"
+if [ $# -eq 0 ]; then
+  printf 'export CPPFLAGS="%s"\n' "$cppflags"
+  printf 'export LDFLAGS="%s"\n' "$ldflags"
+  printf 'export PKG_CONFIG_PATH="%s"\n' "$pcpath"
+  printf 'export PATH="%s"\n' "$path"
+  exit 0
+fi
+CPPFLAGS="$cppflags" LDFLAGS="$ldflags" PKG_CONFIG_PATH="$pcpath" PATH="$path" exec "$@"

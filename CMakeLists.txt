@@ -19,8 +19,15 @@ set (FMQ_LIBDIR "${CMAKE_INSTALL_PREFIX}/lib/fox-made-qt" CACHE PATH
 set (FMQ_INCLUDEDIR "${CMAKE_INSTALL_PREFIX}/include/fox-made-qt" CACHE PATH "FOX headers (fox-1.6/)")
 
 # ---- motif-on-qt's Xlib, never the system one ----
+# motif-on-qt.pc names its private library directory, wherever the
+# distribution put it (lib, lib64, lib/<multiarch>); its pkgconfig/ holds
+# x11.pc, xft.pc ... for motif-on-qt's link scripts
 find_package (PkgConfig REQUIRED)
-set (ENV{PKG_CONFIG_PATH} "${MOTIF_ON_QT_PREFIX}/lib/motif-on-qt/pkgconfig:$ENV{PKG_CONFIG_PATH}")
+set (ENV{PKG_CONFIG_PATH} "${MOTIF_ON_QT_PREFIX}/lib/pkgconfig:${MOTIF_ON_QT_PREFIX}/lib/motif-on-qt/pkgconfig:$ENV{PKG_CONFIG_PATH}")
+pkg_get_variable (MQ_PC_LIBDIR motif-on-qt libdir)
+if (MQ_PC_LIBDIR)
+  set (ENV{PKG_CONFIG_PATH} "${MQ_PC_LIBDIR}/pkgconfig:$ENV{PKG_CONFIG_PATH}")
+endif ()
 pkg_check_modules (MQ_X11 REQUIRED x11)
 pkg_get_variable (MQ_LIBDIR x11 libdir)
 pkg_get_variable (MQ_INCLUDEDIR x11 includedir)
@@ -92,6 +99,11 @@ install (CODE "execute_process (COMMAND make install WORKING_DIRECTORY \"${FOX_S
                set (FMQ_LIBDIR \"${FMQ_LIBDIR}\")
                set (MQ_LIBDIR \"${MQ_LIBDIR}\")")
 install (SCRIPT cmake/fix-install.cmake)
+
+# fox-made-qt-env: build a FOX program against this FOX (fox-config first
+# on PATH, the headers and both libraries' directories in the flags)
+configure_file (cmake/fox-made-qt-env.in ${CMAKE_BINARY_DIR}/fox-made-qt-env @ONLY)
+install (PROGRAMS ${CMAKE_BINARY_DIR}/fox-made-qt-env DESTINATION ${CMAKE_INSTALL_PREFIX}/bin)
 
 # ---- tests ----
 enable_testing ()
