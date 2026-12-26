@@ -25,6 +25,11 @@
 #include "FXRealSpinner.h"
 #include "FXComboBox.h"
 #include "FXListBox.h"
+#include "FXHeader.h"
+#include "FXGroupBox.h"
+#include "FXTabBar.h"
+#include "FXTabBook.h"
+#include "FXTabItem.h"
 #include <X11/Xlib.h>
 #include <mq_style.h>
 
@@ -35,7 +40,7 @@ struct FMQDCPeek : public FXDCWindow {
   static GC gc(FXDCWindow& dc) { return (GC) static_cast<FMQDCPeek&>(dc).ctx; }
 };
 
-enum { FMQ_RAISED = 1, FMQ_SUNKEN = 2, FMQ_THICK = 4 };
+enum { FMQ_RAISED = 1, FMQ_SUNKEN = 2, FMQ_THICK = 4, FMQ_GROOVE = 8 };
 
 static inline int fmq_look_on() {
   static int on = -1;
@@ -47,6 +52,18 @@ static inline int fmq_look_on() {
 static inline bool fmq_look_rect(FXWindow* w, FXDCWindow& dc, FXint x, FXint y, FXint ww, FXint hh,
                                  int how, FXColor back) {
   if (!fmq_look_on() || ww <= 0 || hh <= 0) return false;
+  // parts of a widget: header sections, a group box's frame below its title
+  if (w->isMemberOf(FXMETACLASS(FXHeader)) || ((how & FMQ_GROOVE) && w->isMemberOf(FXMETACLASS(FXGroupBox)))) {
+    Display* dpy = (Display*) w->getApp()->getDisplay();
+    FXID d = FMQDCPeek::drawable(dc);
+    GC gc = FMQDCPeek::gc(dc);
+    if (!dpy || !d || !gc) return false;
+    int state = w->isEnabled() ? 0 : MQ_STYLE_DISABLED;
+    if (how & FMQ_SUNKEN) state |= MQ_STYLE_SUNKEN;
+    mq_style_draw(dpy, d, gc, (how & FMQ_GROOVE) ? MQ_STYLE_GROUP_FRAME : MQ_STYLE_HEADER, state, x, y, ww, hh, -1);
+    return true;
+  }
+  if (how & FMQ_GROOVE) return false;
   bool whole = x <= 1 && y <= 1 && x + ww >= w->getWidth() - 1 && y + hh >= w->getHeight() - 1;
   if (!whole) return false;
   Display* dpy = (Display*) w->getApp()->getDisplay();
@@ -80,6 +97,11 @@ static inline bool fmq_look_rect(FXWindow* w, FXDCWindow& dc, FXint x, FXint y, 
                  w->isMemberOf(FXMETACLASS(FXListBox));
     if (field) mq_style_draw(dpy, d, gc, MQ_STYLE_FIELD, state, x, y, ww, hh, rgb);
     else mq_style_draw(dpy, d, gc, MQ_STYLE_FRAME, state | MQ_STYLE_SUNKEN, x, y, ww, hh, rgb);
+    return true;
+  }
+  // a tab book's pages: Qt's tab widget frame
+  if (w->getParent() && w->getParent()->isMemberOf(FXMETACLASS(FXTabBook)) && !w->isMemberOf(FXMETACLASS(FXTabItem))) {
+    mq_style_draw(dpy, d, gc, MQ_STYLE_TAB_PANE, state, x, y, ww, hh, rgb);
     return true;
   }
   return true;   // raised panels: flat

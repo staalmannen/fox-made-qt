@@ -153,6 +153,7 @@ void FXPacker::drawSunkenRectangle(FXDCWindow& dc,FXint x,FXint y,FXint w,FXint 
 
 
 void FXPacker::drawRidgeRectangle(FXDCWindow& dc,FXint x,FXint y,FXint w,FXint h){
+  if(fmq_look_rect(this,dc,x,y,w,h,FMQ_GROOVE,backColor)) return;   // fox-made-qt
   if(0<w && 0<h){
     dc.setForeground(hiliteColor);
     dc.fillRectangle(x,y,w,1);
@@ -173,6 +174,7 @@ void FXPacker::drawRidgeRectangle(FXDCWindow& dc,FXint x,FXint y,FXint w,FXint h
 
 
 void FXPacker::drawGrooveRectangle(FXDCWindow& dc,FXint x,FXint y,FXint w,FXint h){
+  if(fmq_look_rect(this,dc,x,y,w,h,FMQ_GROOVE,backColor)) return;   // fox-made-qt
   if(0<w && 0<h){
     dc.setForeground(shadowColor);
     dc.fillRectangle(x,y,w,1);
