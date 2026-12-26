@@ -36,7 +36,8 @@
 #include "FXRegistry.h"
 #include "FXApp.h"
 #include "FXDialogBox.h"
-/* fox-made-qt: file dialogs run as Qt's (see the end of this file) */
+/* fox-made-qt: file, message, colour and font dialogs run as Qt's (see
+ * the end of this file) */
 #include "fx.h"
 #include <stdlib.h>
 #include <mq_dialogs.h>
@@ -213,9 +214,105 @@ static FXbool fmq_file_dialog(FXFileDialog *dlg,FXuint *result){
   return TRUE;
   }
 
+/* fox-made-qt: the kind of message (MQ_MESSAGE_*) FXMessageBox's error,
+ * warning, question and information set for the box they run next */
+int fmq_message_kind=-1;
+
+static Window fmq_owner_window(FXTopWindow *dlg){
+  FXWindow *owner=dlg->getOwner();
+  return (owner && owner->getShell()->id()) ? (Window)owner->getShell()->id() : 0;
+  }
+
+/* the first label that is not a button and shows text */
+static FXLabel *fmq_text_label(FXWindow *w){
+  for(FXWindow *c=w->getFirst(); c; c=c->getNext()){
+    if(c->isMemberOf(FXMETACLASS(FXLabel)) && !c->isMemberOf(FXMETACLASS(FXButton)) && !((FXLabel*)c)->getText().empty()) return (FXLabel*)c;
+    if(FXLabel *r=fmq_text_label(c)) return r;
+    }
+  return NULL;
+  }
+
+/* the buttons, in their order (at most max) */
+static void fmq_buttons(FXWindow *w,FXButton **out,FXint& n,FXint max){
+  for(FXWindow *c=w->getFirst(); c; c=c->getNext()){
+    if(c->isMemberOf(FXMETACLASS(FXButton))){ if(n<max) out[n]=(FXButton*)c; n++; }
+    else fmq_buttons(c,out,n,max);
+    }
+  }
+
+/* an FXMessageBox: its text and buttons, shown left to right as FOX
+ * lays them out; the result as its buttons' handler gives it */
+static FXbool fmq_message_box(FXMessageBox *box,FXuint *result){
+  int kind=fmq_message_kind;
+  fmq_message_kind=-1;
+  if(!mq_use_qt_dialogs()) return FALSE;
+  FXLabel *text=fmq_text_label(box);
+  FXButton *buttons[8];
+  FXint nbuttons=0;
+  fmq_buttons(box,buttons,nbuttons,8);
+  if(nbuttons<1 || nbuttons>8) return FALSE;
+  const char *labels[8];
+  FXString texts[8];
+  int def=-1;
+  FXbool yesno=FALSE;
+  for(FXint i=0; i<nbuttons; i++){
+    texts[i]=buttons[i]->getText();
+    labels[i]=texts[i].text();
+    if(buttons[i]->getButtonStyle()&BUTTON_INITIAL) def=i;
+    FXint id=buttons[i]->getSelector()-FXMessageBox::ID_CLICKED_YES;
+    if(id==0 || id==1) yesno=TRUE;
+    }
+  if(kind<0) kind=yesno ? MQ_MESSAGE_QUESTION : MQ_MESSAGE_INFORMATION;
+  int k=mq_message_box((Display*)box->getApp()->getDisplay(),fmq_owner_window(box),kind,
+                       box->getTitle().text(),text ? text->getText().text() : "",labels,nbuttons,def);
+  /* escaped or closed: what FOX's Escape gives, Cancel */
+  if(k<0) *result=MBOX_CLICKED_CANCEL;
+  else *result=MBOX_CLICKED_YES+(buttons[k]->getSelector()-FXMessageBox::ID_CLICKED_YES);
+  return TRUE;
+  }
+
+static FXbool fmq_color_dialog(FXColorDialog *dlg,FXuint *result){
+  if(!mq_use_qt_dialogs()) return FALSE;
+  FXColor c=dlg->getRGBA();
+  unsigned char rgba[4]={(unsigned char)FXREDVAL(c),(unsigned char)FXGREENVAL(c),(unsigned char)FXBLUEVAL(c),(unsigned char)FXALPHAVAL(c)};
+  *result=mq_color_dialog((Display*)dlg->getApp()->getDisplay(),fmq_owner_window(dlg),dlg->getTitle().text(),
+                          rgba,dlg->isOpaqueOnly() ? 0 : MQ_COLOR_ALPHA);
+  if(*result) dlg->setRGBA(FXRGBA(rgba[0],rgba[1],rgba[2],dlg->isOpaqueOnly() ? 255 : rgba[3]));
+  return TRUE;
+  }
+
+void fmq_font_dialog_chosen(const FXFontDialog *dlg,const FXFontDesc& desc);   // FXFontDialog.cpp
+
+/* FOX's weights are CSS's divided by ten; its slants have their own codes */
+static FXbool fmq_font_dialog(FXFontDialog *dlg,FXuint *result){
+  if(!mq_use_qt_dialogs()) return FALSE;
+  FXFontDesc desc;
+  dlg->getFontSelection(desc);
+  MqFontChoice f;
+  memset(&f,0,sizeof(f));
+  strncpy(f.family,desc.face,sizeof(f.family)-1);
+  f.points_x10=desc.size;
+  f.weight=desc.weight ? desc.weight*10 : 400;
+  f.italic=(desc.slant==FXFont::Italic || desc.slant==FXFont::ReverseItalic) ? 1 :
+           (desc.slant==FXFont::Oblique || desc.slant==FXFont::ReverseOblique) ? 2 : 0;
+  *result=mq_font_dialog((Display*)dlg->getApp()->getDisplay(),fmq_owner_window(dlg),dlg->getTitle().text(),&f);
+  if(*result){
+    strncpy(desc.face,f.family,sizeof(desc.face)-1);
+    desc.face[sizeof(desc.face)-1]=0;
+    desc.size=f.points_x10;
+    desc.weight=(f.weight+5)/10;
+    desc.slant=f.italic==1 ? FXFont::Italic : f.italic==2 ? FXFont::Oblique : FXFont::Straight;
+    fmq_font_dialog_chosen(dlg,desc);
+    }
+  return TRUE;
+  }
+
 FXuint FXDialogBox::execute(FXuint placement){
   FXuint result;
   if(isMemberOf(FXMETACLASS(FXFileDialog)) && fmq_file_dialog((FXFileDialog*)this,&result)) return result;
+  if(isMemberOf(FXMETACLASS(FXMessageBox)) && fmq_message_box((FXMessageBox*)this,&result)) return result;
+  if(isMemberOf(FXMETACLASS(FXColorDialog)) && fmq_color_dialog((FXColorDialog*)this,&result)) return result;
+  if(isMemberOf(FXMETACLASS(FXFontDialog)) && fmq_font_dialog((FXFontDialog*)this,&result)) return result;
   create();
   show(placement);
   getApp()->refresh();

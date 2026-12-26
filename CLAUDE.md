@@ -26,9 +26,13 @@ real X11 build: `tools/compare.sh adie/adie` (Xvfb, ImageMagick).
   put in order (git does not keep them; make would rerun automake)
 - `qt/` our replacements of single FOX source files, laid over the copy
   before every build (`cmake/overlay.cmake`; `-DFMQ_QT_DIALOGS=OFF` puts the
-  originals back): `qt/src/FXDialogBox.cpp` runs FXFileDialog as Qt's
-  file dialog. Start each from the upstream file and mark our changes
-- `tests/filedialog.cpp` FOX's file dialog API answered in Qt's dialog
+  originals back): `qt/src/FXDialogBox.cpp`'s `execute` runs FXFileDialog,
+  FXMessageBox, FXColorDialog and FXFontDialog as Qt's dialogs;
+  FXMessageBox.cpp tells it the kind, FXInputDialog.cpp its own execute,
+  FXFontDialog.cpp keeps the Qt font choice. Start each from the upstream
+  file and mark our changes
+- `tests/filedialog.cpp`, `tests/dialogs.cpp` FOX's dialog API answered in
+  Qt's dialogs
 - `tests/greyicon.cpp` our check through FOX's API; smoke tests run FOX's
   apps and test programs headless
 - `tools/compare.sh` real X11 build vs ours

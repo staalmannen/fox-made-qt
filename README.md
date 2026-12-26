@@ -38,9 +38,19 @@ can be swapped for Qt's, one source file at a time, without touching
   motif-on-qt's `mq_file_dialog`). The program's title, mode, patterns,
   directory and file go in; the choice comes back through FOX's API as from
   FOX's own dialog. Adie, PathFinder and Shutterbug use it.
-  `MOTIFQT_TOOLKIT_DIALOGS=1` brings FOX's own dialog back at run time,
-  `-DFMQ_QT_DIALOGS=OFF` at build time. xfe has file dialogs of its own
-  (its `FileDialog` class), which stay as they are.
+- **Message boxes**: `FXMessageBox` (its `error`, `warning`, `question`
+  and `information` and boxes programs make themselves) runs as Qt's
+  message box, with FOX's buttons in FOX's order and the icon of its kind;
+  the result is FOX's `MBOX_CLICKED_*` (Escape gives Cancel, as in FOX).
+- **Input**: `FXInputDialog` (`getString`, `getInteger`, `getReal`) runs
+  as Qt's input dialog; numbers out of range are asked for again, as
+  FOX's own dialog refuses them.
+- **Colour and font**: `FXColorDialog` and `FXFontDialog` run as Qt's.
+
+`MOTIFQT_TOOLKIT_DIALOGS=1` brings FOX's own dialogs back at run time,
+`-DFMQ_QT_DIALOGS=OFF` at build time. xfe has dialogs of its own (its
+`FileDialog` and `MessageBox` classes), which stay as they are; xfw's
+font dialog is FOX's, so it becomes Qt's.
 
 ## Building
 
