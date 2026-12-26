@@ -7,6 +7,24 @@
 #ifndef FMQ_LOOK_H
 #define FMQ_LOOK_H
 
+#include "FXDCWindow.h"
+#include "FXLabel.h"
+#include "FXButton.h"
+#include "FXToggleButton.h"
+#include "FXTriStateButton.h"
+#include "FXMenuButton.h"
+#include "FXArrowButton.h"
+#include "FXPopup.h"
+#include "FXOptionMenu.h"
+#include "FXTextField.h"
+#include "FXPacker.h"
+#include "FXObjectList.h"
+#include "FXScrollArea.h"
+#include "FXList.h"
+#include "FXSpinner.h"
+#include "FXRealSpinner.h"
+#include "FXComboBox.h"
+#include "FXListBox.h"
 #include <X11/Xlib.h>
 #include <mq_style.h>
 
@@ -65,6 +83,38 @@ static inline bool fmq_look_rect(FXWindow* w, FXDCWindow& dc, FXint x, FXint y, 
     return true;
   }
   return true;   // raised panels: flat
+}
+
+// a check box or radio indicator of size n at (x, y); check is FOX's
+// TRUE, FALSE or MAYBE
+static inline bool fmq_look_indicator(FXWindow* w, FXDCWindow& dc, int kind, FXuchar check,
+                                      FXint x, FXint y, FXint n) {
+  if (!fmq_look_on()) return false;
+  Display* dpy = (Display*) w->getApp()->getDisplay();
+  FXID d = FMQDCPeek::drawable(dc);
+  GC gc = FMQDCPeek::gc(dc);
+  if (!dpy || !d || !gc) return false;
+  int state = w->isEnabled() ? 0 : MQ_STYLE_DISABLED;
+  if (check == MAYBE) state |= MQ_STYLE_PARTIAL;
+  else if (check) state |= MQ_STYLE_ON;
+  if (w->underCursor()) state |= MQ_STYLE_HOVER;
+  mq_style_draw(dpy, d, gc, kind, state, x, y, n, n, -1);
+  return true;
+}
+
+// a scroll bar over the whole widget: FOX's thumb, mode as pressed part
+static inline bool fmq_look_scrollbar(FXWindow* w, FXDCWindow& dc, bool vertical, FXint thumbpos,
+                                      FXint thumbsize, int pressed) {
+  if (!fmq_look_on()) return false;
+  Display* dpy = (Display*) w->getApp()->getDisplay();
+  FXID d = FMQDCPeek::drawable(dc);
+  GC gc = FMQDCPeek::gc(dc);
+  if (!dpy || !d || !gc) return false;
+  int state = w->isEnabled() ? 0 : MQ_STYLE_DISABLED;
+  if (w->underCursor()) state |= MQ_STYLE_HOVER;
+  mq_style_draw_scrollbar(dpy, d, gc, 0, 0, w->getWidth(), w->getHeight(), vertical,
+                          thumbpos, thumbsize, pressed, state);
+  return true;
 }
 
 }

@@ -68,8 +68,11 @@ can be swapped for Qt's, one source file at a time, without touching
   and list boxes as Qt's fields, other sunken frames as Qt's frame; raised
   panels such as tool bars and status bars are flat, as in Qt
   (`qt/src/FXFrame.cpp`, `FXPacker.cpp`, `fmq_look.h`, with motif-on-qt's
-  `mq_style.h`). Groove and ridge frames (group boxes), check and radio
-  boxes, scroll bars and sliders stay FOX's. `MOTIFQT_TOOLKIT_LOOK=1`
+  `mq_style.h`). Check boxes (including FOX's "maybe" state) and radio
+  buttons draw Qt's indicators (`qt/src/FXCheckButton.cpp`,
+  `FXRadioButton.cpp`), scroll bars are Qt's with FOX's thumb geometry
+  (`qt/src/FXScrollBar.cpp`). Groove and ridge frames (group boxes) and
+  sliders stay FOX's. `MOTIFQT_TOOLKIT_LOOK=1`
   brings FOX's own look back. xfe keeps its own look: it replaces FOX's
   button drawing itself and keeps its colours in its own settings.
 

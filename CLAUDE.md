@@ -32,7 +32,8 @@ real X11 build: `tools/compare.sh adie/adie` (Xvfb, ImageMagick).
   FXFontDialog.cpp keeps the Qt font choice; FXPopup.cpp runs menu
   panes as Qt menus; FXToolTip.cpp shows Qt tooltips; FXRegistry.cpp gives
   Qt's palette as FOX's colours, FXFrame.cpp/FXPacker.cpp (fmq_look.h) draw
-  frames with Qt's style. Start each from the upstream
+  frames with Qt's style, FXCheckButton/FXRadioButton/FXScrollBar.cpp
+  their indicators and bars. Start each from the upstream
   file and mark our changes
 - `tests/filedialog.cpp`, `tests/dialogs.cpp`, `tests/menus.cpp`,
   `tests/tooltips.cpp` FOX's dialog, menu and tooltip API on Qt's
