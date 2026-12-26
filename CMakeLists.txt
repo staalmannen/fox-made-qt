@@ -87,6 +87,8 @@ ExternalProject_Add (fox
     COMMAND ${FOX_CONFIGURE}
   BUILD_COMMAND ${FOX_MAKE} -j${NCPU}
   INSTALL_COMMAND ""
+  # the tests link it; Ninja must know the sub-build makes it
+  BUILD_BYPRODUCTS "${FOX_SRC}/src/.libs/libFOX-1.6.a"
   BUILD_ALWAYS 1
   LOG_CONFIGURE 1)
 
