@@ -36,7 +36,8 @@ real X11 build: `tools/compare.sh adie/adie` (Xvfb, ImageMagick).
   their indicators and bars, FXSlider/FXArrowButton/FXMenuButton.cpp sliders
   and arrows, FXTabItem/FXProgressBar.cpp tabs and progress bars,
   FXMenuTitle.cpp menu bar titles, FXToolBarGrip/FXDragCorner/FXSeparator.cpp
-  grips, resize corner and separators (fmq_look_part).
+  grips, resize corner and separators (fmq_look_part), FXTreeList.cpp
+  expanders.
   Start each from the upstream
   file and mark our changes
 - `tests/filedialog.cpp`, `tests/dialogs.cpp`, `tests/menus.cpp`,
