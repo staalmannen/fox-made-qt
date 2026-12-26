@@ -81,7 +81,9 @@ can be swapped for Qt's, one source file at a time, without touching
   progress bars (not the dial) are Qt's, with FOX's percentage
   (`qt/src/FXProgressBar.cpp`). The menu bar is Qt's, and its titles
   are Qt's menu bar items, highlighted while their menu is open
-  (`qt/src/FXMenuTitle.cpp`). `MOTIFQT_TOOLKIT_LOOK=1`
+  (`qt/src/FXMenuTitle.cpp`). Tool bar grips, the status bar's resize
+  corner and separators are Qt's (`qt/src/FXToolBarGrip.cpp`,
+  `FXDragCorner.cpp`, `FXSeparator.cpp`). `MOTIFQT_TOOLKIT_LOOK=1`
   brings FOX's own look back. xfe keeps its own look: it replaces FOX's
   button drawing itself and keeps its colours in its own settings.
 

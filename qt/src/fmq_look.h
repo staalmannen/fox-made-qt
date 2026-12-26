@@ -114,6 +114,19 @@ static inline bool fmq_look_rect(FXWindow* w, FXDCWindow& dc, FXint x, FXint y, 
   return true;   // raised panels: flat
 }
 
+// any mq_style_draw kind at (x, y, ww, hh) of w; true when drawn
+static inline bool fmq_look_part(FXWindow* w, FXDCWindow& dc, int kind, int state,
+                                 FXint x, FXint y, FXint ww, FXint hh) {
+  if (!fmq_look_on() || ww <= 0 || hh <= 0) return false;
+  Display* dpy = (Display*) w->getApp()->getDisplay();
+  FXID d = FMQDCPeek::drawable(dc);
+  GC gc = FMQDCPeek::gc(dc);
+  if (!dpy || !d || !gc) return false;
+  if (!w->isEnabled()) state |= MQ_STYLE_DISABLED;
+  mq_style_draw(dpy, d, gc, kind, state, x, y, ww, hh, -1);
+  return true;
+}
+
 // a check box or radio indicator of size n at (x, y); check is FOX's
 // TRUE, FALSE or MAYBE
 static inline bool fmq_look_indicator(FXWindow* w, FXDCWindow& dc, int kind, FXuchar check,
