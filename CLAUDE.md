@@ -29,10 +29,11 @@ real X11 build: `tools/compare.sh adie/adie` (Xvfb, ImageMagick).
   originals back): `qt/src/FXDialogBox.cpp`'s `execute` runs FXFileDialog,
   FXMessageBox, FXColorDialog and FXFontDialog as Qt's dialogs;
   FXMessageBox.cpp tells it the kind, FXInputDialog.cpp its own execute,
-  FXFontDialog.cpp keeps the Qt font choice. Start each from the upstream
+  FXFontDialog.cpp keeps the Qt font choice; FXPopup.cpp runs menu
+  panes as Qt menus. Start each from the upstream
   file and mark our changes
-- `tests/filedialog.cpp`, `tests/dialogs.cpp` FOX's dialog API answered in
-  Qt's dialogs
+- `tests/filedialog.cpp`, `tests/dialogs.cpp`, `tests/menus.cpp` FOX's
+  dialog and menu API answered in Qt's dialogs and menus
 - `tests/greyicon.cpp` our check through FOX's API; smoke tests run FOX's
   apps and test programs headless
 - `tools/compare.sh` real X11 build vs ours

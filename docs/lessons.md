@@ -52,3 +52,15 @@
 - Xvfb has only 75 dpi bitmap fonts. FOX asks for 9 point at 100 dpi;
   real FOX settles for a 12-pixel Helvetica, ours scales to 12.5 pixels.
   A pixel of difference in text height is that.
+
+## Qt menus under FOX
+
+- FOX's owners (menu titles, menu buttons, option menus) unpost only a
+  pane that is shown, and the menu bar unposts through the title that has
+  its focus. The Qt menu therefore runs with the pane marked shown (not
+  mapped) and its grab owner set, and the title focused, so FOX's own
+  unpost path releases grabs and highlights exactly as after its own menu.
+- A posting owner grabs and highlights after `popup` returns, so its menu
+  runs later, as a chore; a context menu runs at once (its pane is often on
+  the stack of a `runModalWhileShown` caller, gone by the next chore).
+- FOX paints nothing while a modal Qt menu runs: `FXApp::repaint` first.

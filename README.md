@@ -47,6 +47,16 @@ can be swapped for Qt's, one source file at a time, without touching
   FOX's own dialog refuses them.
 - **Colour and font**: `FXColorDialog` and `FXFontDialog` run as Qt's.
 
+- **Menus**: menu panes (menu bar titles, menu buttons, cascades, context
+  menus) and option menus run as Qt menus (`qt/src/FXPopup.cpp`, at
+  `FXPopup::popup`): FOX's labels with their mnemonics, accelerator text,
+  checks, radios, separators, captions, disabled items and cascades.
+  Moving across the menu bar, or Left and Right, opens the next title's
+  menu. The chosen item then does what a click in FOX's pane does (unpost,
+  toggle, its command), so programs see no difference. Panes holding other
+  widgets (colour wells, lists) stay FOX's, and menu icons are not shown.
+  `MOTIFQT_TOOLKIT_MENUS=1` brings FOX's own menus back at run time.
+
 `MOTIFQT_TOOLKIT_DIALOGS=1` brings FOX's own dialogs back at run time,
 `-DFMQ_QT_DIALOGS=OFF` at build time. xfe has dialogs of its own (its
 `FileDialog` and `MessageBox` classes), which stay as they are; xfw's

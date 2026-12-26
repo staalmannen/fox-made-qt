@@ -155,6 +155,13 @@ if (FMQ_QT_DIALOGS)
   add_test (NAME dialogs COMMAND dialogs)
   set_tests_properties (dialogs PROPERTIES TIMEOUT 60 ENVIRONMENT
     "QT_QPA_PLATFORM=offscreen;MOTIFQT_SCRIPT=wait 800\\;dialog no\\;wait 400\\;dialog save\\;wait 400\\;dialog\\;wait 400\\;dialog ok\\;wait 400\\;dialog Ada Lovelace\\;wait 400\\;dialog 70\\;wait 400\\;dialog 7\\;wait 400\\;dialog\\;wait 400\\;dialog #123456\\;wait 400\\;dialog DejaVu Sans Mono,14,bold,italic")
+  add_executable (menus tests/menus.cpp)
+  add_dependencies (menus fox)
+  target_include_directories (menus PRIVATE "${FOX_SRC}/include")
+  target_link_libraries (menus PRIVATE "${FOX_LIB}" ${FOX_DEPLIBS})
+  add_test (NAME menus COMMAND menus)
+  set_tests_properties (menus PROPERTIES TIMEOUT 60 ENVIRONMENT
+    "QT_QPA_PLATFORM=offscreen;MOTIFQT_SCRIPT=wait 1000\;popup recent/a.txt\;wait 500\;key Right\;wait 400\;popup wrap\;wait 500\;popup right\;wait 500\;popup\;wait 1500\;popup large\;wait 1800\;popup copy")
 endif ()
 
 # FOX's applications and test programs start, draw and quit headless
