@@ -24,6 +24,11 @@ real X11 build: `tools/compare.sh adie/adie` (Xvfb, ImageMagick).
   runs make install and fixes the installed fox.pc
 - `cmake/copy-autotools-tree.cmake` the copy, with generated files' times
   put in order (git does not keep them; make would rerun automake)
+- `qt/` our replacements of single FOX source files, laid over the copy
+  before every build (`cmake/overlay.cmake`; `-DFMQ_QT_DIALOGS=OFF` puts the
+  originals back): `qt/src/FXDialogBox.cpp` runs FXFileDialog as Qt's
+  file dialog. Start each from the upstream file and mark our changes
+- `tests/filedialog.cpp` FOX's file dialog API answered in Qt's dialog
 - `tests/greyicon.cpp` our check through FOX's API; smoke tests run FOX's
   apps and test programs headless
 - `tools/compare.sh` real X11 build vs ours
@@ -31,7 +36,8 @@ real X11 build: `tools/compare.sh adie/adie` (Xvfb, ImageMagick).
 ## Conventions
 
 - Fix gaps in motif-on-qt's Xlib (`src/xlib.cpp`, `src/xconn.cpp`), with a
-  check in its `tests/xlib.c`; never patch `fox/`
+  check in its `tests/xlib.c`; never patch `fox/` (replace a whole file in
+  `qt/` to put Qt underneath FOX)
 - After a motif-on-qt change: install it, delete the FOX binaries in
   `build/fox-src` (make does not track the installed library) and rebuild
 - Verify against real FOX: `tools/compare.sh`, screenshots side by side

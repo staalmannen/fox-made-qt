@@ -20,10 +20,27 @@ motif-on-qt for Motif and Athena.
   test programs and documentation
 - `CMakeLists.txt` builds it against an installed motif-on-qt with FOX's
   own configure and make, and runs the tests
+- `qt/` our versions of single FOX source files, laid over the copy at
+  build time: the first step from FOX's own widgets to Qt's (below)
 - `tests/` our checks; `tools/compare.sh` puts a program built here next to
   the same program built against the real X11
 
 Gaps found in Xlib are fixed in motif-on-qt, never in `fox/`.
+
+## Qt's dialogs
+
+FOX draws its widgets itself, so programs keep FOX's look. Pieces of it
+can be swapped for Qt's, one source file at a time, without touching
+`fox/` or the programs:
+
+- **File dialogs**: an `FXFileDialog` (and `FXFileDialog::getOpenFilename`
+  and friends) runs as Qt's file dialog (`qt/src/FXDialogBox.cpp`, through
+  motif-on-qt's `mq_file_dialog`). The program's title, mode, patterns,
+  directory and file go in; the choice comes back through FOX's API as from
+  FOX's own dialog. Adie, PathFinder and Shutterbug use it.
+  `MOTIFQT_TOOLKIT_DIALOGS=1` brings FOX's own dialog back at run time,
+  `-DFMQ_QT_DIALOGS=OFF` at build time. xfe has file dialogs of its own
+  (its `FileDialog` class), which stay as they are.
 
 ## Building
 

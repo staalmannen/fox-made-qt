@@ -61,6 +61,11 @@ endif ()
 
 set (FOX_SRC "${CMAKE_BINARY_DIR}/fox-src")
 
+# qt/ holds our versions of a few FOX source files, laid over the copy:
+# FOX's file dialog runs as Qt's (motif-on-qt's mq_file_dialog).
+# MOTIFQT_TOOLKIT_DIALOGS=1 brings FOX's own back at run time.
+option (FMQ_QT_DIALOGS "Qt's file dialog for FXFileDialog" ON)
+
 # Static only: a shared libFOX would carry its own copy of the static
 # motif-on-qt and the program a second one. Xft is motif-on-qt's own; the
 # other X extensions are off (XShm, XRandR ... would be the real client
@@ -88,7 +93,11 @@ ExternalProject_Add (fox
     ${CMAKE_COMMAND} -DSRC=${CMAKE_SOURCE_DIR}/fox -DDST=${FOX_SRC}
                      -P ${CMAKE_SOURCE_DIR}/cmake/copy-autotools-tree.cmake
     COMMAND ${FOX_CONFIGURE}
-  BUILD_COMMAND ${FOX_MAKE} -j${NCPU}
+  BUILD_COMMAND
+    ${CMAKE_COMMAND} -DSRC=${CMAKE_SOURCE_DIR}/fox -DDST=${FOX_SRC}
+                     -DOVERLAY=${CMAKE_SOURCE_DIR}/qt -DUSE_OVERLAY=${FMQ_QT_DIALOGS}
+                     -P ${CMAKE_SOURCE_DIR}/cmake/overlay.cmake
+    COMMAND ${FOX_MAKE} -j${NCPU}
   INSTALL_COMMAND ""
   # the tests link it; Ninja must know the sub-build makes it
   BUILD_BYPRODUCTS "${FOX_SRC}/src/.libs/libFOX-1.6.a"
@@ -127,6 +136,19 @@ target_include_directories (greyicon PRIVATE "${FOX_SRC}/include")
 target_link_libraries (greyicon PRIVATE "${FOX_LIB}" ${FOX_DEPLIBS})
 add_test (NAME greyicon COMMAND greyicon)
 set_tests_properties (greyicon PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 30)
+
+if (FMQ_QT_DIALOGS)
+  add_executable (filedialog tests/filedialog.cpp)
+  add_dependencies (filedialog fox)
+  target_include_directories (filedialog PRIVATE "${FOX_SRC}/include")
+  target_link_libraries (filedialog PRIVATE "${FOX_LIB}" ${FOX_DEPLIBS})
+  set (FD_DIR "${CMAKE_BINARY_DIR}/filedialog-dir")
+  file (MAKE_DIRECTORY "${FD_DIR}/sub")
+  file (TOUCH "${FD_DIR}/a.txt" "${FD_DIR}/b.txt")
+  add_test (NAME filedialog COMMAND filedialog "${FD_DIR}")
+  set_tests_properties (filedialog PROPERTIES TIMEOUT 60 ENVIRONMENT
+    "QT_QPA_PLATFORM=offscreen;MOTIFQT_SCRIPT=wait 800\\;file a.txt\\;wait 500\\;file ${FD_DIR}/new.dat\\;wait 500\\;file \"a.txt\" \"b.txt\"\\;wait 500\\;file ${FD_DIR}/sub\\;wait 500\\;file\\;wait 500\\;file b.txt")
+endif ()
 
 # FOX's applications and test programs start, draw and quit headless
 set (SMOKE
