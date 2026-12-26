@@ -88,11 +88,10 @@ install (CODE "execute_process (COMMAND make install WORKING_DIRECTORY \"${FOX_S
                if (rc)
                  message (FATAL_ERROR \"make install failed\")
                endif ()
-               set (pc \"\$ENV{DESTDIR}${FMQ_LIBDIR}/pkgconfig/fox.pc\")
-               file (READ \"\${pc}\" text)
-               string (REPLACE \"Libs: \\\${FOX_LIBS}\" \"Libs: -L\\\${libdir} \\\${FOX_LIBS} \\\${X_LIBS} \\\${X_BASE_LIBS} \\\${X_EXTRA_LIBS} \\\${GL_LIBS} \\\${LIBS}\" text \"\${text}\")
-               string (REGEX REPLACE \"\\nLibs.private:[^\\n]*\" \"\" text \"\${text}\")
-               file (WRITE \"\${pc}\" \"\${text}\")")
+               set (FOX_SRC \"${FOX_SRC}\")
+               set (FMQ_LIBDIR \"${FMQ_LIBDIR}\")
+               set (MQ_LIBDIR \"${MQ_LIBDIR}\")")
+install (SCRIPT cmake/fix-install.cmake)
 
 # ---- tests ----
 enable_testing ()

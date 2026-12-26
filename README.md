@@ -63,7 +63,29 @@ PKG_CONFIG_PATH=/usr/local/lib/fox-made-qt/pkgconfig ./configure
 
 The library is static only (motif-on-qt is a static library too, and a
 shared libFOX would carry a second copy of it), so programs need nothing
-of FOX or X11 at run time: only Qt and the image libraries.
+of FOX or X11 at run time: only Qt and the image libraries. `libFOX-1.6.so`
+next to it is a GNU ld script that pulls in the archive and everything it
+needs, so a Makefile that says only `-lFOX-1.6` links too.
+
+### xfe
+
+[Xfe](http://roland65.free.fr/xfe/) 2.2 (file manager, editor, image
+viewer, package and archive tools) builds unmodified:
+
+```bash
+PATH=/usr/local/lib/fox-made-qt/bin:$PATH \
+PKG_CONFIG_PATH=/usr/local/lib/fox-made-qt/pkgconfig:/usr/local/lib/motif-on-qt/pkgconfig \
+./configure --disable-sn --without-xrandr \
+  CPPFLAGS="-I/usr/local/include/motif-on-qt -I/usr/local/include/fox-made-qt $(pkg-config --cflags freetype2)" \
+  LDFLAGS="-L/usr/local/lib/fox-made-qt -L/usr/local/lib/motif-on-qt -Wl,--allow-multiple-definition"
+```
+
+- `--disable-sn` (startup notification needs xcb) and `--without-xrandr`
+  (the real client library) leave out X extensions;
+- `--allow-multiple-definition`: xfe redefines about a hundred FOX
+  functions in its `foxhacks.cpp`, which a shared libFOX lets it do; with
+  the static one the linker keeps the program's copy, as the shared library
+  would.
 
 ## Running headless
 

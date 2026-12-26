@@ -14,6 +14,15 @@
   configure hard-codes `-I/usr/include/freetype2`; the build passes
   FreeType's real include path from xft.pc too. Our own test programs need
   `-lXft` before `-lX11`, as fox.pc says.
+- A static library cannot name what it needs, and xfe's configure puts
+  `-lpng` and friends before `-lFOX-1.6`: the install adds
+  `libFOX-1.6.so`, a GNU ld script (as motif-on-qt's `libX11.so`), naming
+  motif-on-qt's link scripts by absolute path so the system libX11 is never
+  picked instead.
+- xfe overrides FOX functions by defining them again (`foxhacks.cpp`);
+  that works against a shared libFOX. With the static one, link with
+  `-Wl,--allow-multiple-definition`: the program's definitions come first
+  and win, as they would.
 - FOX's autotools have no maintainer mode: in a git checkout, where file
   times are arbitrary, make reruns aclocal and automake. The build copies
   the tree and sets the generated files' times in order.
