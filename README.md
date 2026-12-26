@@ -54,7 +54,8 @@ can be swapped for Qt's, one source file at a time, without touching
   Moving across the menu bar, or Left and Right, opens the next title's
   menu. The chosen item then does what a click in FOX's pane does (unpost,
   toggle, its command), so programs see no difference. Panes holding other
-  widgets (colour wells, lists) stay FOX's, and menu icons are not shown.
+  widgets (colour wells, lists) stay FOX's. Item icons are shown, read
+  back from FOX's pixmaps with their shape masks.
   `MOTIFQT_TOOLKIT_MENUS=1` brings FOX's own menus back at run time.
 - **Tooltips**: `FXToolTip` shows Qt's tooltip (`qt/src/FXToolTip.cpp`),
   with FOX's own timing (tooltip pause and time) deciding when.

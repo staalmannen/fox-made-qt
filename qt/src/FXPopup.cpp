@@ -47,6 +47,7 @@
 #include "FXMenuTitle.h"
 #include "FXLabel.h"
 #include "FXOptionMenu.h"
+#include "FXIcon.h"
 #include <mq_menus.h>
 #include <vector>
 
@@ -127,6 +128,31 @@ static FXString fmq_label(const FXString& text,FXint hot){
   return r;
   }
 
+// a menu item's icon for Qt: FOX keeps only the X pixmap and its shape
+// mask (the pixels are freed at create), so both are read back
+struct FMQIconPeek : public FXIcon { static FXID shape_of(const FXIcon *i){ return ((const FMQIconPeek*)i)->shape; } };
+
+static void fmq_set_icon(MqMenu *m,int id,FXIcon *ic){
+  if(!ic || !ic->id() || ic->getWidth()<=0 || ic->getHeight()<=0) return;
+  Display *dpy=(Display*)ic->getApp()->getDisplay();
+  FXint w=ic->getWidth(),h=ic->getHeight();
+  XImage *img=XGetImage(dpy,(Drawable)ic->id(),0,0,w,h,AllPlanes,ZPixmap);
+  if(!img) return;
+  FXID shape=FMQIconPeek::shape_of(ic);
+  XImage *mask=shape ? XGetImage(dpy,(Drawable)shape,0,0,w,h,1,ZPixmap) : NULL;
+  std::vector<unsigned int> argb((size_t)w*h);
+  for(FXint y=0; y<h; y++){
+    for(FXint x=0; x<w; x++){
+      unsigned long p=XGetPixel(img,x,y);
+      FXbool opaque=!mask || XGetPixel(mask,x,y)!=0;
+      argb[(size_t)y*w+x]=opaque ? (0xff000000u|(unsigned int)(p&0xffffff)) : 0u;
+      }
+    }
+  XDestroyImage(img);
+  if(mask) XDestroyImage(mask);
+  mq_menu_set_icon(m,id,&argb[0],w,h);
+  }
+
 static FXbool fmq_known(FXWindow *pane,FXint depth=0){
   if(!pane || depth>8) return FALSE;
   FXint n=0;
@@ -157,11 +183,13 @@ static void fmq_build(MqMenu *m,FXWindow *pane,std::vector<FXWindow*>& items){
       else if(c->isMemberOf(FXMETACLASS(FXMenuRadio))){ fl|=MQ_MENU_RADIO; if(((FXMenuRadio*)c)->getCheck()==TRUE) fl|=MQ_MENU_CHECKED; }
       FXString acc=k->getAccelText();
       mq_menu_add_item(m,fmq_label(k->getText(),FMQCaptionPeek::off(k)).text(),acc.empty()?NULL:acc.text(),fl,(int)items.size());
+      fmq_set_icon(m,(int)items.size(),k->getIcon());
       items.push_back(c);
       }
     else if(c->isMemberOf(FXMETACLASS(FXOption))){
       FXOption *k=(FXOption*)c;
       mq_menu_add_item(m,fmq_label(k->getText(),FMQLabelPeek::off(k)).text(),NULL,fl,(int)items.size());
+      fmq_set_icon(m,(int)items.size(),k->getIcon());
       items.push_back(c);
       }
     else if(c->isMemberOf(FXMETACLASS(FXMenuCaption))){
