@@ -65,8 +65,11 @@ set (FOX_SRC "${CMAKE_BINARY_DIR}/fox-src")
 # motif-on-qt and the program a second one. Xft is motif-on-qt's own; the
 # other X extensions are off (XShm, XRandR ... would be the real client
 # libraries talking to a server that is not there).
+# FOX 1.6 is C++ of the 2000s: 'register' is an error in C++17, clang's
+# default. Its configure throws CXXFLAGS away, so the standard goes in CXX.
 set (FOX_CONFIGURE
   ./configure
+  "CXX=${CMAKE_CXX_COMPILER} -std=gnu++14" "CC=${CMAKE_C_COMPILER}"
   "CPPFLAGS=${FOX_CPPFLAGS}" "LDFLAGS=-L${MQ_LIBDIR}"
   --x-includes=${MQ_INCLUDEDIR} --x-libraries=${MQ_LIBDIR}
   ${FOX_XFT} --without-xshm --without-shape --without-xcursor
