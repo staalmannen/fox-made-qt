@@ -7,8 +7,10 @@ file (GLOB_RECURSE overlay RELATIVE "${OVERLAY}" "${OVERLAY}/*")
 foreach (f ${overlay})
   if (USE_OVERLAY)
     configure_file ("${OVERLAY}/${f}" "${DST}/${f}" COPYONLY)
-  else ()
+  elseif (EXISTS "${SRC}/${f}")
     configure_file ("${SRC}/${f}" "${DST}/${f}" COPYONLY)
+  else ()
+    file (REMOVE "${DST}/${f}")   # ours only, not an upstream file
   endif ()
 endforeach ()
 
