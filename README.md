@@ -71,8 +71,11 @@ can be swapped for Qt's, one source file at a time, without touching
   `mq_style.h`). Check boxes (including FOX's "maybe" state) and radio
   buttons draw Qt's indicators (`qt/src/FXCheckButton.cpp`,
   `FXRadioButton.cpp`), scroll bars are Qt's with FOX's thumb geometry
-  (`qt/src/FXScrollBar.cpp`). Groove and ridge frames (group boxes) and
-  sliders stay FOX's. `MOTIFQT_TOOLKIT_LOOK=1`
+  (`qt/src/FXScrollBar.cpp`), sliders are Qt's with FOX's head position
+  and tick marks (`qt/src/FXSlider.cpp`; the "inside bar" kind stays
+  FOX's), and arrow buttons (spinners, scroll arrows) show Qt's arrows
+  (`qt/src/FXArrowButton.cpp`). Groove and ridge frames (group boxes) stay
+  FOX's. `MOTIFQT_TOOLKIT_LOOK=1`
   brings FOX's own look back. xfe keeps its own look: it replaces FOX's
   button drawing itself and keeps its colours in its own settings.
 

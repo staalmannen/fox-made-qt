@@ -117,6 +117,32 @@ static inline bool fmq_look_scrollbar(FXWindow* w, FXDCWindow& dc, bool vertical
   return true;
 }
 
+// an arrow (MQ_STYLE_ARROW_*) in the rectangle
+static inline bool fmq_look_arrow(FXWindow* w, FXDCWindow& dc, int kind, FXint x, FXint y, FXint ww, FXint hh) {
+  if (!fmq_look_on() || ww <= 0 || hh <= 0) return false;
+  Display* dpy = (Display*) w->getApp()->getDisplay();
+  FXID d = FMQDCPeek::drawable(dc);
+  GC gc = FMQDCPeek::gc(dc);
+  if (!dpy || !d || !gc) return false;
+  mq_style_draw(dpy, d, gc, kind, w->isEnabled() ? 0 : MQ_STYLE_DISABLED, x, y, ww, hh, -1);
+  return true;
+}
+
+// a slider in the rectangle, the handle's centre at center along it
+static inline bool fmq_look_slider(FXWindow* w, FXDCWindow& dc, bool vertical, FXint x, FXint y, FXint ww,
+                                   FXint hh, FXint center, int ticks, bool pressed) {
+  if (!fmq_look_on()) return false;
+  Display* dpy = (Display*) w->getApp()->getDisplay();
+  FXID d = FMQDCPeek::drawable(dc);
+  GC gc = FMQDCPeek::gc(dc);
+  if (!dpy || !d || !gc) return false;
+  int state = w->isEnabled() ? 0 : MQ_STYLE_DISABLED;
+  if (w->hasFocus()) state |= MQ_STYLE_FOCUS;
+  if (w->underCursor()) state |= MQ_STYLE_HOVER;
+  mq_style_draw_slider(dpy, d, gc, x, y, ww, hh, vertical, center, ticks, pressed, state);
+  return true;
+}
+
 }
 
 #endif
