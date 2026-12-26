@@ -56,6 +56,9 @@ can be swapped for Qt's, one source file at a time, without touching
   toggle, its command), so programs see no difference. Panes holding other
   widgets (colour wells, lists) stay FOX's, and menu icons are not shown.
   `MOTIFQT_TOOLKIT_MENUS=1` brings FOX's own menus back at run time.
+- **Tooltips**: `FXToolTip` shows Qt's tooltip (`qt/src/FXToolTip.cpp`),
+  with FOX's own timing (tooltip pause and time) deciding when.
+  `MOTIFQT_TOOLKIT_TOOLTIPS=1` brings FOX's own back.
 
 `MOTIFQT_TOOLKIT_DIALOGS=1` brings FOX's own dialogs back at run time,
 `-DFMQ_QT_DIALOGS=OFF` at build time. xfe has dialogs of its own (its

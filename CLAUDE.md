@@ -30,10 +30,10 @@ real X11 build: `tools/compare.sh adie/adie` (Xvfb, ImageMagick).
   FXMessageBox, FXColorDialog and FXFontDialog as Qt's dialogs;
   FXMessageBox.cpp tells it the kind, FXInputDialog.cpp its own execute,
   FXFontDialog.cpp keeps the Qt font choice; FXPopup.cpp runs menu
-  panes as Qt menus. Start each from the upstream
+  panes as Qt menus; FXToolTip.cpp shows Qt tooltips. Start each from the upstream
   file and mark our changes
-- `tests/filedialog.cpp`, `tests/dialogs.cpp`, `tests/menus.cpp` FOX's
-  dialog and menu API answered in Qt's dialogs and menus
+- `tests/filedialog.cpp`, `tests/dialogs.cpp`, `tests/menus.cpp`,
+  `tests/tooltips.cpp` FOX's dialog, menu and tooltip API on Qt's
 - `tests/greyicon.cpp` our check through FOX's API; smoke tests run FOX's
   apps and test programs headless
 - `tools/compare.sh` real X11 build vs ours

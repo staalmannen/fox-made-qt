@@ -162,6 +162,13 @@ if (FMQ_QT_DIALOGS)
   add_test (NAME menus COMMAND menus)
   set_tests_properties (menus PROPERTIES TIMEOUT 60 ENVIRONMENT
     "QT_QPA_PLATFORM=offscreen;MOTIFQT_SCRIPT=wait 1000\;popup recent/a.txt\;wait 500\;key Right\;wait 400\;popup wrap\;wait 500\;popup right\;wait 500\;popup\;wait 1500\;popup large\;wait 1800\;popup copy")
+  add_executable (tooltips tests/tooltips.cpp)
+  add_dependencies (tooltips fox)
+  target_include_directories (tooltips PRIVATE "${FOX_SRC}/include" "${MQ_INCLUDEDIR}")
+  target_link_libraries (tooltips PRIVATE "${FOX_LIB}" ${FOX_DEPLIBS})
+  add_test (NAME tooltips COMMAND tooltips)
+  set_tests_properties (tooltips PROPERTIES TIMEOUT 60 ENVIRONMENT
+    "QT_QPA_PLATFORM=offscreen;MOTIFQT_SCRIPT=wait 900\;pointer 73 38\;wait 1500\;pointer 250 170")
 endif ()
 
 # FOX's applications and test programs start, draw and quit headless
