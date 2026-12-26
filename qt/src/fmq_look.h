@@ -30,6 +30,8 @@
 #include "FXTabBar.h"
 #include "FXTabBook.h"
 #include "FXTabItem.h"
+#include "FXToolBar.h"
+#include "FXMenuBar.h"
 #include <X11/Xlib.h>
 #include <mq_style.h>
 
@@ -97,6 +99,11 @@ static inline bool fmq_look_rect(FXWindow* w, FXDCWindow& dc, FXint x, FXint y, 
                  w->isMemberOf(FXMETACLASS(FXListBox));
     if (field) mq_style_draw(dpy, d, gc, MQ_STYLE_FIELD, state, x, y, ww, hh, rgb);
     else mq_style_draw(dpy, d, gc, MQ_STYLE_FRAME, state | MQ_STYLE_SUNKEN, x, y, ww, hh, rgb);
+    return true;
+  }
+  // a menu bar: Qt's menu bar (its titles are FXMenuTitle.cpp's)
+  if (w->isMemberOf(FXMETACLASS(FXMenuBar))) {
+    mq_style_draw(dpy, d, gc, MQ_STYLE_MENU_BAR, state, x, y, ww, hh, rgb);
     return true;
   }
   // a tab book's pages: Qt's tab widget frame

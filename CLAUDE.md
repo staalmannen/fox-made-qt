@@ -34,7 +34,8 @@ real X11 build: `tools/compare.sh adie/adie` (Xvfb, ImageMagick).
   Qt's palette as FOX's colours, FXFrame.cpp/FXPacker.cpp (fmq_look.h) draw
   frames with Qt's style, FXCheckButton/FXRadioButton/FXScrollBar.cpp
   their indicators and bars, FXSlider/FXArrowButton/FXMenuButton.cpp sliders
-  and arrows, FXTabItem/FXProgressBar.cpp tabs and progress bars.
+  and arrows, FXTabItem/FXProgressBar.cpp tabs and progress bars,
+  FXMenuTitle.cpp menu bar titles.
   Start each from the upstream
   file and mark our changes
 - `tests/filedialog.cpp`, `tests/dialogs.cpp`, `tests/menus.cpp`,
