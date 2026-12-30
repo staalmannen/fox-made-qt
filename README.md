@@ -89,7 +89,9 @@ can be swapped for Qt's, one source file at a time, without touching
   title buttons (`qt/src/FXMDIChild.cpp`, `FXMDIButton.cpp`; each button
   window draws its slice of the bar); a maximized child's buttons in the
   menu bar are Qt's MDI controls, and dock titles are Qt's
-  (`qt/src/FXDockTitle.cpp`).
+  (`qt/src/FXDockTitle.cpp`). Focus rectangles (on buttons, lists,
+  trees ...) are Qt's focus frame, not FOX's dotted line
+  (`qt/src/FXDCWindow.cpp`).
   `MOTIFQT_TOOLKIT_LOOK=1`
   brings FOX's own look back. xfe keeps its own look: it replaces FOX's
   button drawing itself and keeps its colours in its own settings.

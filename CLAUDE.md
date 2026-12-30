@@ -39,7 +39,7 @@ real X11 build: `tools/compare.sh adie/adie` (Xvfb, ImageMagick).
   grips, resize corner and separators (fmq_look_part), FXTreeList.cpp
   expanders, FXMDIChild/FXMDIButton.cpp MDI frames, title bars and buttons
   (fmq_look_mdi_button; in the menu bar Qt's MDI controls), FXDockTitle.cpp
-  dock titles.
+  dock titles, FXDCWindow.cpp focus rectangles (drawFocusRectangle).
   Start each from the upstream
   file and mark our changes
 - `tests/filedialog.cpp`, `tests/dialogs.cpp`, `tests/menus.cpp`,
