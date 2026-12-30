@@ -85,6 +85,9 @@ can be swapped for Qt's, one source file at a time, without touching
   corner and separators are Qt's (`qt/src/FXToolBarGrip.cpp`,
   `FXDragCorner.cpp`, `FXSeparator.cpp`), and tree lists show Qt's
   branch arrows in place of their +/- boxes (`qt/src/FXTreeList.cpp`).
+  MDI child windows get Qt's sub-window frame and title bar, with Qt's
+  title buttons (`qt/src/FXMDIChild.cpp`, `FXMDIButton.cpp`; each button
+  window draws its slice of the bar).
   `MOTIFQT_TOOLKIT_LOOK=1`
   brings FOX's own look back. xfe keeps its own look: it replaces FOX's
   button drawing itself and keeps its colours in its own settings.

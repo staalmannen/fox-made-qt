@@ -32,6 +32,10 @@
 #include "FXTabItem.h"
 #include "FXToolBar.h"
 #include "FXMenuBar.h"
+#include "FXMenuPane.h"
+#include "FXMDIButton.h"
+#include "FXMDIChild.h"
+#include "FXFont.h"
 #include <X11/Xlib.h>
 #include <mq_style.h>
 
@@ -124,6 +128,37 @@ static inline bool fmq_look_part(FXWindow* w, FXDCWindow& dc, int kind, int stat
   if (!dpy || !d || !gc) return false;
   if (!w->isEnabled()) state |= MQ_STYLE_DISABLED;
   mq_style_draw(dpy, d, gc, kind, state, x, y, ww, hh, -1);
+  return true;
+}
+
+// an MDI child's title bar height, as FXMDIChild::layout computes it
+static inline FXint fmq_mdi_title_height(FXMDIChild* c) {
+  FXint mh = 0, bh = 0;
+  for (FXWindow* k = c->getFirst(); k; k = k->getNext()) {
+    if (k->isMemberOf(FXMETACLASS(FXMDIWindowButton))) mh = k->getDefaultHeight();
+    else if (k->isMemberOf(FXMETACLASS(FXMDIDeleteButton))) bh = k->getDefaultHeight();
+  }
+  return FXMAX3(c->getFont()->getFontHeight(), mh, bh) + 2;
+}
+#define FMQ_MDI_BORDER 4   // FXMDIChild.cpp's BORDERWIDTH
+
+// an MDI child's title bar button: its slice of Qt's title bar and Qt's
+// button part (MQ_TITLE_xxx) on it; false (FOX draws it) when the button
+// is not on a child's title bar (a maximized child's buttons sit in the
+// menu bar)
+static inline bool fmq_look_mdi_button(FXWindow* b, FXDCWindow& dc, int part, int state) {
+  if (!fmq_look_on() || !b->getParent() || !b->getParent()->isMemberOf(FXMETACLASS(FXMDIChild))) return false;
+  FXMDIChild* c = (FXMDIChild*) b->getParent();
+  if (c->isMaximized()) return false;
+  Display* dpy = (Display*) b->getApp()->getDisplay();
+  FXID d = FMQDCPeek::drawable(dc);
+  GC gc = FMQDCPeek::gc(dc);
+  if (!dpy || !d || !gc) return false;
+  if (c->isActive()) state |= MQ_STYLE_ON;
+  if (!b->isEnabled()) state |= MQ_STYLE_DISABLED;
+  mq_style_draw_title_bar(dpy, d, gc, FMQ_MDI_BORDER - b->getX(), FMQ_MDI_BORDER - b->getY(),
+                          c->getWidth() - 2 * FMQ_MDI_BORDER, fmq_mdi_title_height(c), state, part,
+                          0, 0, b->getWidth(), b->getHeight());
   return true;
 }
 
