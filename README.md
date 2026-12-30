@@ -93,7 +93,9 @@ can be swapped for Qt's, one source file at a time, without touching
   trees ...) are Qt's focus frame, not FOX's dotted line
   (`qt/src/FXDCWindow.cpp`). FXKnob is a Qt dial, with notches for
   its ticks (`qt/src/FXKnob.cpp`), and FXRealSlider a Qt slider
-  (`qt/src/FXRealSlider.cpp`).
+  (`qt/src/FXRealSlider.cpp`). Option menus are Qt combo boxes
+  (`qt/src/FXOptionMenu.cpp`). The icon list's rubber band stays FOX's
+  (it is XOR'd: drawn again to erase).
   `MOTIFQT_TOOLKIT_LOOK=1`
   brings FOX's own look back. xfe keeps its own look: it replaces FOX's
   button drawing itself and keeps its colours in its own settings.
