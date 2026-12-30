@@ -91,7 +91,9 @@ can be swapped for Qt's, one source file at a time, without touching
   menu bar are Qt's MDI controls, and dock titles are Qt's
   (`qt/src/FXDockTitle.cpp`). Focus rectangles (on buttons, lists,
   trees ...) are Qt's focus frame, not FOX's dotted line
-  (`qt/src/FXDCWindow.cpp`).
+  (`qt/src/FXDCWindow.cpp`). FXKnob is a Qt dial, with notches for
+  its ticks (`qt/src/FXKnob.cpp`), and FXRealSlider a Qt slider
+  (`qt/src/FXRealSlider.cpp`).
   `MOTIFQT_TOOLKIT_LOOK=1`
   brings FOX's own look back. xfe keeps its own look: it replaces FOX's
   button drawing itself and keeps its colours in its own settings.
