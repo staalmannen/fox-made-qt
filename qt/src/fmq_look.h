@@ -147,7 +147,17 @@ static inline FXint fmq_mdi_title_height(FXMDIChild* c) {
 // is not on a child's title bar (a maximized child's buttons sit in the
 // menu bar)
 static inline bool fmq_look_mdi_button(FXWindow* b, FXDCWindow& dc, int part, int state) {
-  if (!fmq_look_on() || !b->getParent() || !b->getParent()->isMemberOf(FXMETACLASS(FXMDIChild))) return false;
+  if (!fmq_look_on() || !b->getParent()) return false;
+  if (!b->getParent()->isMemberOf(FXMETACLASS(FXMDIChild))) {
+    // a maximized child's buttons, in the menu bar: Qt's MDI controls
+    int kind = part == MQ_TITLE_CLOSE ? MQ_STYLE_MDI_CLOSE : part == MQ_TITLE_RESTORE ? MQ_STYLE_MDI_RESTORE
+             : part == MQ_TITLE_MINIMIZE ? MQ_STYLE_MDI_MINIMIZE : -1;
+    if (kind < 0) return false;
+    FXDCWindow& d2 = dc;
+    d2.setForeground(b->getParent()->getBackColor());
+    d2.fillRectangle(0, 0, b->getWidth(), b->getHeight());
+    return fmq_look_part(b, dc, kind, state, 0, 0, b->getWidth(), b->getHeight());
+  }
   FXMDIChild* c = (FXMDIChild*) b->getParent();
   if (c->isMaximized()) return false;
   Display* dpy = (Display*) b->getApp()->getDisplay();
