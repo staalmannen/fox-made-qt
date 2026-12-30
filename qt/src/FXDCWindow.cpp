@@ -858,33 +858,9 @@ void FXDCWindow::drawHashBox(FXint x,FXint y,FXint w,FXint h,FXint b){
 
 // Draw focus rectangle
 void FXDCWindow::drawFocusRectangle(FXint x,FXint y,FXint w,FXint h){
-  XGCValues gcv;
   if(!surface){ fxerror("FXDCWindow::drawFocusRectangle: DC not connected to drawable.\n"); }
   // fox-made-qt: Qt's focus frame (not FOX's XOR'd dotted line)
-  if(mq_use_qt_style()){
-    mq_style_draw(DISPLAY(getApp()),surface->id(),(GC)ctx,MQ_STYLE_FOCUS_RECT,0,x,y,w,h,-1);
-    return;
-    }
-  gcv.stipple=getApp()->stipples[STIPPLE_GRAY];
-  gcv.fill_style=FILL_STIPPLED;
-  gcv.background=0;
-  gcv.foreground=0xffffffff;    // Maybe should use FILL_OPAQUESTIPPLED and current fg/bg color and BLT_SRC
-  gcv.function=BLT_SRC_XOR_DST; // This would be more flexible
-  gcv.ts_x_origin=x;
-  gcv.ts_y_origin=y;
-  XChangeGC(DISPLAY(getApp()),(GC)ctx,GCTileStipXOrigin|GCTileStipYOrigin|GCForeground|GCBackground|GCFunction|GCStipple|GCFillStyle,&gcv);
-  XFillRectangle(DISPLAY(getApp()),surface->id(),(GC)ctx,x,y,w-1,1);
-  XFillRectangle(DISPLAY(getApp()),surface->id(),(GC)ctx,x+w-1,y,1,h-1);
-  XFillRectangle(DISPLAY(getApp()),surface->id(),(GC)ctx,x+1,y+h-1,w-1,1);
-  XFillRectangle(DISPLAY(getApp()),surface->id(),(GC)ctx,x,y+1,1,h-1);
-  gcv.stipple=getApp()->stipples[STIPPLE_WHITE];    // Needed for IRIX6.4 bug workaround!
-  gcv.fill_style=fill;
-  gcv.background=devbg;
-  gcv.foreground=devfg;
-  gcv.function=rop;
-  gcv.ts_x_origin=tx;
-  gcv.ts_y_origin=ty;
-  XChangeGC(DISPLAY(getApp()),(GC)ctx,GCTileStipXOrigin|GCTileStipYOrigin|GCForeground|GCBackground|GCFunction|GCStipple|GCFillStyle,&gcv);
+  mq_style_draw(DISPLAY(getApp()),surface->id(),(GC)ctx,MQ_STYLE_FOCUS_RECT,0,x,y,w,h,-1);
   }
 
 

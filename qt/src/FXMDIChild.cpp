@@ -572,7 +572,7 @@ long FXMDIChild::onPaint(FXObject*,FXSelector,void* ptr){
 
     // fox-made-qt: Qt's sub-window frame and title bar, FOX's title text
     bool qt=false;
-    if(fmq_look_on()){
+    {
       Display* dpy=(Display*)getApp()->getDisplay();
       FXID d=FMQDCPeek::drawable(dc);
       GC gc=FMQDCPeek::gc(dc);
@@ -581,7 +581,7 @@ long FXMDIChild::onPaint(FXObject*,FXSelector,void* ptr){
         mq_style_draw(dpy,d,gc,MQ_STYLE_WINDOW_FRAME,isActive() ? MQ_STYLE_ON : 0,0,0,width,height,-1);
         mq_style_draw_title_bar(dpy,d,gc,BORDERWIDTH,BORDERWIDTH,width-BORDERWIDTH*2,th,isActive() ? MQ_STYLE_ON : 0,MQ_TITLE_BAR,0,0,0,0);
         }
-      }
+    }
     if(!qt){
 
     // Draw outer border

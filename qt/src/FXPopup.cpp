@@ -918,7 +918,7 @@ void FXPopup::popup(FXWindow* grabto,FXint x,FXint y,FXint w,FXint h){
   // fox-made-qt: as a Qt menu. The pane counts as shown (not mapped) while
   // it runs, with its owner, so FOX's own unpost (owner's ID_UNPOST, which
   // pops down only a shown pane, and releases the owner's grab) works as is
-  if(mq_use_qt_menus() && fmq_known(this)){
+  if(fmq_known(this)){
     grabowner=grabto;
     flags|=FLAG_SHOWN;
     fmq_popup(this,grabto,x,y,w);

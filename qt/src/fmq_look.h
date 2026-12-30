@@ -3,7 +3,6 @@
 // Qt's push button (tool button when toolbar style), text fields, spinners
 // and combo/list boxes Qt's field, other sunken frames Qt's frame; other
 // raised frames (tool bars, status bars, panels) are flat, as Qt's are.
-// MOTIFQT_TOOLKIT_LOOK=1 brings FOX's own frames back.
 #ifndef FMQ_LOOK_H
 #define FMQ_LOOK_H
 
@@ -48,16 +47,10 @@ struct FMQDCPeek : public FXDCWindow {
 
 enum { FMQ_RAISED = 1, FMQ_SUNKEN = 2, FMQ_THICK = 4, FMQ_GROOVE = 8 };
 
-static inline int fmq_look_on() {
-  static int on = -1;
-  if (on < 0) on = mq_use_qt_style();
-  return on;
-}
-
 // true when drawn: w is the widget whose frame this is
 static inline bool fmq_look_rect(FXWindow* w, FXDCWindow& dc, FXint x, FXint y, FXint ww, FXint hh,
                                  int how, FXColor back) {
-  if (!fmq_look_on() || ww <= 0 || hh <= 0) return false;
+  if (ww <= 0 || hh <= 0) return false;
   // parts of a widget: header sections, a group box's frame below its title
   if (w->isMemberOf(FXMETACLASS(FXHeader)) || ((how & FMQ_GROOVE) && w->isMemberOf(FXMETACLASS(FXGroupBox)))) {
     Display* dpy = (Display*) w->getApp()->getDisplay();
@@ -121,7 +114,7 @@ static inline bool fmq_look_rect(FXWindow* w, FXDCWindow& dc, FXint x, FXint y, 
 // any mq_style_draw kind at (x, y, ww, hh) of w; true when drawn
 static inline bool fmq_look_part(FXWindow* w, FXDCWindow& dc, int kind, int state,
                                  FXint x, FXint y, FXint ww, FXint hh) {
-  if (!fmq_look_on() || ww <= 0 || hh <= 0) return false;
+  if (ww <= 0 || hh <= 0) return false;
   Display* dpy = (Display*) w->getApp()->getDisplay();
   FXID d = FMQDCPeek::drawable(dc);
   GC gc = FMQDCPeek::gc(dc);
@@ -147,7 +140,7 @@ static inline FXint fmq_mdi_title_height(FXMDIChild* c) {
 // is not on a child's title bar (a maximized child's buttons sit in the
 // menu bar)
 static inline bool fmq_look_mdi_button(FXWindow* b, FXDCWindow& dc, int part, int state) {
-  if (!fmq_look_on() || !b->getParent()) return false;
+  if (!b->getParent()) return false;
   if (!b->getParent()->isMemberOf(FXMETACLASS(FXMDIChild))) {
     // a maximized child's buttons, in the menu bar: Qt's MDI controls
     int kind = part == MQ_TITLE_CLOSE ? MQ_STYLE_MDI_CLOSE : part == MQ_TITLE_RESTORE ? MQ_STYLE_MDI_RESTORE
@@ -176,8 +169,7 @@ static inline bool fmq_look_mdi_button(FXWindow* b, FXDCWindow& dc, int part, in
 // TRUE, FALSE or MAYBE
 static inline bool fmq_look_indicator(FXWindow* w, FXDCWindow& dc, int kind, FXuchar check,
                                       FXint x, FXint y, FXint n) {
-  if (!fmq_look_on()) return false;
-  Display* dpy = (Display*) w->getApp()->getDisplay();
+    Display* dpy = (Display*) w->getApp()->getDisplay();
   FXID d = FMQDCPeek::drawable(dc);
   GC gc = FMQDCPeek::gc(dc);
   if (!dpy || !d || !gc) return false;
@@ -192,8 +184,7 @@ static inline bool fmq_look_indicator(FXWindow* w, FXDCWindow& dc, int kind, FXu
 // a scroll bar over the whole widget: FOX's thumb, mode as pressed part
 static inline bool fmq_look_scrollbar(FXWindow* w, FXDCWindow& dc, bool vertical, FXint thumbpos,
                                       FXint thumbsize, int pressed) {
-  if (!fmq_look_on()) return false;
-  Display* dpy = (Display*) w->getApp()->getDisplay();
+    Display* dpy = (Display*) w->getApp()->getDisplay();
   FXID d = FMQDCPeek::drawable(dc);
   GC gc = FMQDCPeek::gc(dc);
   if (!dpy || !d || !gc) return false;
@@ -206,7 +197,7 @@ static inline bool fmq_look_scrollbar(FXWindow* w, FXDCWindow& dc, bool vertical
 
 // an arrow (MQ_STYLE_ARROW_*) in the rectangle
 static inline bool fmq_look_arrow(FXWindow* w, FXDCWindow& dc, int kind, FXint x, FXint y, FXint ww, FXint hh) {
-  if (!fmq_look_on() || ww <= 0 || hh <= 0) return false;
+  if (ww <= 0 || hh <= 0) return false;
   Display* dpy = (Display*) w->getApp()->getDisplay();
   FXID d = FMQDCPeek::drawable(dc);
   GC gc = FMQDCPeek::gc(dc);
@@ -218,8 +209,7 @@ static inline bool fmq_look_arrow(FXWindow* w, FXDCWindow& dc, int kind, FXint x
 // a slider in the rectangle, the handle's centre at center along it
 static inline bool fmq_look_slider(FXWindow* w, FXDCWindow& dc, bool vertical, FXint x, FXint y, FXint ww,
                                    FXint hh, FXint center, int ticks, bool pressed) {
-  if (!fmq_look_on()) return false;
-  Display* dpy = (Display*) w->getApp()->getDisplay();
+    Display* dpy = (Display*) w->getApp()->getDisplay();
   FXID d = FMQDCPeek::drawable(dc);
   GC gc = FMQDCPeek::gc(dc);
   if (!dpy || !d || !gc) return false;

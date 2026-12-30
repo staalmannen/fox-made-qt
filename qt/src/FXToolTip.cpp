@@ -136,13 +136,8 @@ static void fmq_tip_show(FXToolTip *tip,const FXString& text){
 
 // Show window
 void FXToolTip::show(){
-  if(mq_use_qt_tooltips()){     // fox-made-qt
-    flags|=FLAG_SHOWN;
-    fmq_tip_show(this,label);
-    return;
-    }
-  FXShell::show();
-  raise();
+  flags|=FLAG_SHOWN;     // fox-made-qt: Qt's tooltip, not FOX's window
+  fmq_tip_show(this,label);
   }
 
 
@@ -266,7 +261,7 @@ void FXToolTip::autoplace(){
   FXint x,y; FXuint state;
   getRoot()->getCursorPosition(x,y,state);
   place(x,y);
-  if(shown() && mq_use_qt_tooltips()) fmq_tip_show(this,label);   // fox-made-qt: moved or new text
+  if(shown()) fmq_tip_show(this,label);   // fox-made-qt: moved or new text
   }
 
 
@@ -291,7 +286,7 @@ long FXToolTip::onUpdate(FXObject* sender,FXSelector sel,void* ptr){
     }
   getApp()->removeTimeout(this,ID_TIP_SHOW);
   popped=FALSE;
-  if(shown() && mq_use_qt_tooltips()) mq_tooltip_hide();   // fox-made-qt
+  if(shown()) mq_tooltip_hide();   // fox-made-qt
   hide();
   return 1;
   }
@@ -316,7 +311,7 @@ long FXToolTip::onTipShow(FXObject*,FXSelector,void*){
 
 // Tip should hide now
 long FXToolTip::onTipHide(FXObject*,FXSelector,void*){
-  if(shown() && mq_use_qt_tooltips()) mq_tooltip_hide();   // fox-made-qt
+  if(shown()) mq_tooltip_hide();   // fox-made-qt
   hide();
   return 1;
   }

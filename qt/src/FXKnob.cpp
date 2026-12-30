@@ -562,7 +562,7 @@ long FXKnob::onPaint(FXObject*,FXSelector,void* ptr){
 
   // fox-made-qt: Qt's dial. FOX's angle p runs clockwise from the left;
   // mq_style_draw_dial's runs clockwise from straight down
-  if(fmq_look_on()){
+  {
     Display* dpy=(Display*)getApp()->getDisplay();
     FXID d=FMQDCPeek::drawable(dc);
     GC gc=FMQDCPeek::gc(dc);
@@ -572,7 +572,7 @@ long FXKnob::onPaint(FXObject*,FXSelector,void* ptr){
                          (isEnabled() ? 0 : MQ_STYLE_DISABLED)|(hasFocus() ? MQ_STYLE_FOCUS : 0)|((options&KNOB_TICKS) ? MQ_STYLE_ON : 0));
       return 1;
       }
-    }
+  }
 
   // Draw knob
   dc.setLineWidth(lw);

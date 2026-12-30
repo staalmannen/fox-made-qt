@@ -423,7 +423,7 @@ long FXOptionMenu::onPaint(FXObject*,FXSelector,void* ptr){
 
   // fox-made-qt: Qt's combo box face with FOX's current item in its text
   // area, in place of FOX's frame and menu glyph
-  if(fmq_look_on()){
+  {
     Display* dpy=(Display*)getApp()->getDisplay();
     FXID d=FMQDCPeek::drawable(dc);
     GC gc=FMQDCPeek::gc(dc);
@@ -451,7 +451,7 @@ long FXOptionMenu::onPaint(FXObject*,FXSelector,void* ptr){
         }
       return 1;
       }
-    }
+  }
 
   drawFrame(dc,0,0,width,height);
 

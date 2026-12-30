@@ -39,7 +39,7 @@
 // fox-made-qt: FOX's colours default to Qt's palette (motif-on-qt's
 // mq_style.h) unless the user's or the system's foxrc sets them. The
 // entries are unmarked, so FOX never writes them back to the user's
-// settings. MOTIFQT_TOOLKIT_LOOK=1 keeps FOX's own colours.
+// settings.
 #include <mq_style.h>
 #include <stdio.h>
 
@@ -47,7 +47,6 @@ namespace FX { struct FMQRegPeek : public FXRegistry { static FXStringDict* sect
 
 static void fmq_qt_settings(FX::FXRegistry& reg){
   using namespace FX;
-  if(!mq_use_qt_style()) return;
   FXStringDict* g=reg.find("SETTINGS");
   if(!g) g=FMQRegPeek::section(reg,"SETTINGS");
   if(!g) return;

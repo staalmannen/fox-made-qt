@@ -170,7 +170,6 @@ static FXString fmq_qt_filters(const FXString& list){
   }
 
 static FXbool fmq_file_dialog(FXFileDialog *dlg,FXuint *result){
-  if(!mq_use_qt_dialogs()) return FALSE;
   FXFileSelector *sel=(FXFileSelector*)fmq_find(dlg,FXMETACLASS(FXFileSelector));
   FXFileList *list=(FXFileList*)fmq_find(dlg,FXMETACLASS(FXFileList));
   if(!sel || !list) return FALSE;
@@ -245,7 +244,6 @@ static void fmq_buttons(FXWindow *w,FXButton **out,FXint& n,FXint max){
 static FXbool fmq_message_box(FXMessageBox *box,FXuint *result){
   int kind=fmq_message_kind;
   fmq_message_kind=-1;
-  if(!mq_use_qt_dialogs()) return FALSE;
   FXLabel *text=fmq_text_label(box);
   FXButton *buttons[8];
   FXint nbuttons=0;
@@ -272,7 +270,6 @@ static FXbool fmq_message_box(FXMessageBox *box,FXuint *result){
   }
 
 static FXbool fmq_color_dialog(FXColorDialog *dlg,FXuint *result){
-  if(!mq_use_qt_dialogs()) return FALSE;
   FXColor c=dlg->getRGBA();
   unsigned char rgba[4]={(unsigned char)FXREDVAL(c),(unsigned char)FXGREENVAL(c),(unsigned char)FXBLUEVAL(c),(unsigned char)FXALPHAVAL(c)};
   *result=mq_color_dialog((Display*)dlg->getApp()->getDisplay(),fmq_owner_window(dlg),dlg->getTitle().text(),
@@ -285,7 +282,6 @@ void fmq_font_dialog_chosen(const FXFontDialog *dlg,const FXFontDesc& desc);   /
 
 /* FOX's weights are CSS's divided by ten; its slants have their own codes */
 static FXbool fmq_font_dialog(FXFontDialog *dlg,FXuint *result){
-  if(!mq_use_qt_dialogs()) return FALSE;
   FXFontDesc desc;
   dlg->getFontSelection(desc);
   MqFontChoice f;

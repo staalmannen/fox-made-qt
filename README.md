@@ -56,10 +56,8 @@ can be swapped for Qt's, one source file at a time, without touching
   toggle, its command), so programs see no difference. Panes holding other
   widgets (colour wells, lists) stay FOX's. Item icons are shown, read
   back from FOX's pixmaps with their shape masks.
-  `MOTIFQT_TOOLKIT_MENUS=1` brings FOX's own menus back at run time.
 - **Tooltips**: `FXToolTip` shows Qt's tooltip (`qt/src/FXToolTip.cpp`),
   with FOX's own timing (tooltip pause and time) deciding when.
-  `MOTIFQT_TOOLKIT_TOOLTIPS=1` brings FOX's own back.
 - **Look**: FOX's colours (base, field, text, selection, tooltip, edges)
   default to Qt's palette (`qt/src/FXRegistry.cpp`) unless a foxrc sets
   them; FOX never writes them back to the user's settings. Buttons,
@@ -95,13 +93,12 @@ can be swapped for Qt's, one source file at a time, without touching
   its ticks (`qt/src/FXKnob.cpp`), and FXRealSlider a Qt slider
   (`qt/src/FXRealSlider.cpp`). Option menus are Qt combo boxes
   (`qt/src/FXOptionMenu.cpp`). The icon list's rubber band stays FOX's
-  (it is XOR'd: drawn again to erase).
-  `MOTIFQT_TOOLKIT_LOOK=1`
-  brings FOX's own look back. xfe keeps its own look: it replaces FOX's
+  (it is XOR'd: drawn again to erase). xfe keeps its own look: it replaces FOX's
   button drawing itself and keeps its colours in its own settings.
 
-`MOTIFQT_TOOLKIT_DIALOGS=1` brings FOX's own dialogs back at run time,
-`-DFMQ_QT_DIALOGS=OFF` at build time. xfe has dialogs of its own (its
+FOX's own look, menus, tooltips and dialogs are no longer reachable: the
+switches that brought them back are gone. The dialog classes stay FOX's
+(programs subclass them); xfe has dialogs of its own (its
 `FileDialog` and `MessageBox` classes), which stay as they are; xfw's
 font dialog is FOX's, so it becomes Qt's.
 

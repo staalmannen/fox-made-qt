@@ -62,9 +62,7 @@ endif ()
 set (FOX_SRC "${CMAKE_BINARY_DIR}/fox-src")
 
 # qt/ holds our versions of a few FOX source files, laid over the copy:
-# FOX's file dialog runs as Qt's (motif-on-qt's mq_file_dialog).
-# MOTIFQT_TOOLKIT_DIALOGS=1 brings FOX's own back at run time.
-option (FMQ_QT_DIALOGS "Qt's file dialog for FXFileDialog" ON)
+# Qt's look, menus, tooltips and dialogs under FOX's API.
 
 # Static only: a shared libFOX would carry its own copy of the static
 # motif-on-qt and the program a second one. Xft is motif-on-qt's own; the
@@ -95,7 +93,7 @@ ExternalProject_Add (fox
     COMMAND ${FOX_CONFIGURE}
   BUILD_COMMAND
     ${CMAKE_COMMAND} -DSRC=${CMAKE_SOURCE_DIR}/fox -DDST=${FOX_SRC}
-                     -DOVERLAY=${CMAKE_SOURCE_DIR}/qt -DUSE_OVERLAY=${FMQ_QT_DIALOGS}
+                     -DOVERLAY=${CMAKE_SOURCE_DIR}/qt
                      -P ${CMAKE_SOURCE_DIR}/cmake/overlay.cmake
     COMMAND ${FOX_MAKE} -j${NCPU}
   INSTALL_COMMAND ""
@@ -137,47 +135,43 @@ target_link_libraries (greyicon PRIVATE "${FOX_LIB}" ${FOX_DEPLIBS})
 add_test (NAME greyicon COMMAND greyicon)
 set_tests_properties (greyicon PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 30)
 
-if (FMQ_QT_DIALOGS)
-  add_executable (filedialog tests/filedialog.cpp)
-  add_dependencies (filedialog fox)
-  target_include_directories (filedialog PRIVATE "${FOX_SRC}/include")
-  target_link_libraries (filedialog PRIVATE "${FOX_LIB}" ${FOX_DEPLIBS})
-  set (FD_DIR "${CMAKE_BINARY_DIR}/filedialog-dir")
-  file (MAKE_DIRECTORY "${FD_DIR}/sub")
-  file (TOUCH "${FD_DIR}/a.txt" "${FD_DIR}/b.txt")
-  add_test (NAME filedialog COMMAND filedialog "${FD_DIR}")
-  set_tests_properties (filedialog PROPERTIES TIMEOUT 60 ENVIRONMENT
-    "QT_QPA_PLATFORM=offscreen;MOTIFQT_SCRIPT=wait 800\\;file a.txt\\;wait 500\\;file ${FD_DIR}/new.dat\\;wait 500\\;file \"a.txt\" \"b.txt\"\\;wait 500\\;file ${FD_DIR}/sub\\;wait 500\\;file\\;wait 500\\;file b.txt")
-  add_executable (dialogs tests/dialogs.cpp)
-  add_dependencies (dialogs fox)
-  target_include_directories (dialogs PRIVATE "${FOX_SRC}/include")
-  target_link_libraries (dialogs PRIVATE "${FOX_LIB}" ${FOX_DEPLIBS})
-  add_test (NAME dialogs COMMAND dialogs)
-  set_tests_properties (dialogs PROPERTIES TIMEOUT 60 ENVIRONMENT
-    "QT_QPA_PLATFORM=offscreen;MOTIFQT_SCRIPT=wait 800\\;dialog no\\;wait 400\\;dialog save\\;wait 400\\;dialog\\;wait 400\\;dialog ok\\;wait 400\\;dialog Ada Lovelace\\;wait 400\\;dialog 70\\;wait 400\\;dialog 7\\;wait 400\\;dialog\\;wait 400\\;dialog #123456\\;wait 400\\;dialog DejaVu Sans Mono,14,bold,italic")
-  add_executable (menus tests/menus.cpp)
-  add_dependencies (menus fox)
-  target_include_directories (menus PRIVATE "${FOX_SRC}/include")
-  target_link_libraries (menus PRIVATE "${FOX_LIB}" ${FOX_DEPLIBS})
-  add_test (NAME menus COMMAND menus)
-  set_tests_properties (menus PROPERTIES TIMEOUT 60 ENVIRONMENT
-    "QT_QPA_PLATFORM=offscreen;MOTIFQT_SCRIPT=wait 1000\;popup recent/a.txt\;wait 500\;key Right\;wait 400\;popup wrap\;wait 500\;popup right\;wait 500\;popup\;wait 1500\;popup large\;wait 1800\;popup copy")
-  add_executable (look tests/look.cpp)
-  add_dependencies (look fox)
-  target_include_directories (look PRIVATE "${FOX_SRC}/include" "${MQ_INCLUDEDIR}")
-  target_link_libraries (look PRIVATE "${FOX_LIB}" ${FOX_DEPLIBS})
-  add_test (NAME look COMMAND look)
-  set_tests_properties (look PROPERTIES TIMEOUT 60 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
-  add_test (NAME look_own COMMAND look)
-  set_tests_properties (look_own PROPERTIES TIMEOUT 60 ENVIRONMENT "QT_QPA_PLATFORM=offscreen;MOTIFQT_TOOLKIT_LOOK=1")
-  add_executable (tooltips tests/tooltips.cpp)
-  add_dependencies (tooltips fox)
-  target_include_directories (tooltips PRIVATE "${FOX_SRC}/include" "${MQ_INCLUDEDIR}")
-  target_link_libraries (tooltips PRIVATE "${FOX_LIB}" ${FOX_DEPLIBS})
-  add_test (NAME tooltips COMMAND tooltips)
-  set_tests_properties (tooltips PROPERTIES TIMEOUT 60 ENVIRONMENT
-    "QT_QPA_PLATFORM=offscreen;MOTIFQT_SCRIPT=wait 900\;pointer 73 38\;wait 1500\;pointer 250 170")
-endif ()
+add_executable (filedialog tests/filedialog.cpp)
+add_dependencies (filedialog fox)
+target_include_directories (filedialog PRIVATE "${FOX_SRC}/include")
+target_link_libraries (filedialog PRIVATE "${FOX_LIB}" ${FOX_DEPLIBS})
+set (FD_DIR "${CMAKE_BINARY_DIR}/filedialog-dir")
+file (MAKE_DIRECTORY "${FD_DIR}/sub")
+file (TOUCH "${FD_DIR}/a.txt" "${FD_DIR}/b.txt")
+add_test (NAME filedialog COMMAND filedialog "${FD_DIR}")
+set_tests_properties (filedialog PROPERTIES TIMEOUT 60 ENVIRONMENT
+  "QT_QPA_PLATFORM=offscreen;MOTIFQT_SCRIPT=wait 800\\;file a.txt\\;wait 500\\;file ${FD_DIR}/new.dat\\;wait 500\\;file \"a.txt\" \"b.txt\"\\;wait 500\\;file ${FD_DIR}/sub\\;wait 500\\;file\\;wait 500\\;file b.txt")
+add_executable (dialogs tests/dialogs.cpp)
+add_dependencies (dialogs fox)
+target_include_directories (dialogs PRIVATE "${FOX_SRC}/include")
+target_link_libraries (dialogs PRIVATE "${FOX_LIB}" ${FOX_DEPLIBS})
+add_test (NAME dialogs COMMAND dialogs)
+set_tests_properties (dialogs PROPERTIES TIMEOUT 60 ENVIRONMENT
+  "QT_QPA_PLATFORM=offscreen;MOTIFQT_SCRIPT=wait 800\\;dialog no\\;wait 400\\;dialog save\\;wait 400\\;dialog\\;wait 400\\;dialog ok\\;wait 400\\;dialog Ada Lovelace\\;wait 400\\;dialog 70\\;wait 400\\;dialog 7\\;wait 400\\;dialog\\;wait 400\\;dialog #123456\\;wait 400\\;dialog DejaVu Sans Mono,14,bold,italic")
+add_executable (menus tests/menus.cpp)
+add_dependencies (menus fox)
+target_include_directories (menus PRIVATE "${FOX_SRC}/include")
+target_link_libraries (menus PRIVATE "${FOX_LIB}" ${FOX_DEPLIBS})
+add_test (NAME menus COMMAND menus)
+set_tests_properties (menus PROPERTIES TIMEOUT 60 ENVIRONMENT
+  "QT_QPA_PLATFORM=offscreen;MOTIFQT_SCRIPT=wait 1000\;popup recent/a.txt\;wait 500\;key Right\;wait 400\;popup wrap\;wait 500\;popup right\;wait 500\;popup\;wait 1500\;popup large\;wait 1800\;popup copy")
+add_executable (look tests/look.cpp)
+add_dependencies (look fox)
+target_include_directories (look PRIVATE "${FOX_SRC}/include" "${MQ_INCLUDEDIR}")
+target_link_libraries (look PRIVATE "${FOX_LIB}" ${FOX_DEPLIBS})
+add_test (NAME look COMMAND look)
+set_tests_properties (look PROPERTIES TIMEOUT 60 ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+add_executable (tooltips tests/tooltips.cpp)
+add_dependencies (tooltips fox)
+target_include_directories (tooltips PRIVATE "${FOX_SRC}/include" "${MQ_INCLUDEDIR}")
+target_link_libraries (tooltips PRIVATE "${FOX_LIB}" ${FOX_DEPLIBS})
+add_test (NAME tooltips COMMAND tooltips)
+set_tests_properties (tooltips PROPERTIES TIMEOUT 60 ENVIRONMENT
+  "QT_QPA_PLATFORM=offscreen;MOTIFQT_SCRIPT=wait 900\;pointer 73 38\;wait 1500\;pointer 250 170")
 
 # FOX's applications and test programs start, draw and quit headless
 set (SMOKE

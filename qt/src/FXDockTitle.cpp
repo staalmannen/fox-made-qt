@@ -126,13 +126,11 @@ long FXDockTitle::onPaint(FXObject*,FXSelector,void* ptr){
   // FOX's caption in Qt's window text colour
   bool qt=false;
   FXColor capcolor=captionColor;
-  if(fmq_look_on()){
-    unsigned bg=mq_style_palette(MQ_PALETTE_WINDOW),fg=mq_style_palette(MQ_PALETTE_WINDOW_TEXT);
-    dc.setForeground(FXRGB((bg>>16)&255,(bg>>8)&255,bg&255));
-    dc.fillRectangle(0,0,width,height);
-    qt=fmq_look_part(this,dc,MQ_STYLE_DOCK_TITLE,0,0,0,width,height);
-    if(qt) capcolor=FXRGB((fg>>16)&255,(fg>>8)&255,fg&255);
-    }
+  unsigned bg=mq_style_palette(MQ_PALETTE_WINDOW),fg=mq_style_palette(MQ_PALETTE_WINDOW_TEXT);
+  dc.setForeground(FXRGB((bg>>16)&255,(bg>>8)&255,bg&255));
+  dc.fillRectangle(0,0,width,height);
+  qt=fmq_look_part(this,dc,MQ_STYLE_DOCK_TITLE,0,0,0,width,height);
+  if(qt) capcolor=FXRGB((fg>>16)&255,(fg>>8)&255,fg&255);
   if(!caption.empty()){
     dc.setFont(font);
     tw=font->getTextWidth(caption.text(),caption.length());

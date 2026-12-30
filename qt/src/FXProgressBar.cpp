@@ -351,7 +351,7 @@ long FXProgressBar::onPaint(FXObject*,FXSelector,void *ptr){
   FXDCWindow dc(this,event);
 
   // fox-made-qt: Qt's progress bar (not the dial)
-  if(fmq_look_on() && !(options&PROGRESSBAR_DIAL)){
+  if(!(options&PROGRESSBAR_DIAL)){
     Display* dpy=(Display*)getApp()->getDisplay();
     FXID d=FMQDCPeek::drawable(dc);
     GC gc=FMQDCPeek::gc(dc);

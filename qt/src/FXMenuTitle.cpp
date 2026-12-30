@@ -356,7 +356,7 @@ long FXMenuTitle::onPaint(FXObject*,FXSelector,void* ptr){
   xx=6;
   yy=0;
   // fox-made-qt: Qt's menu bar item behind FOX's icon and label
-  if(isEnabled() && fmq_look_on()){
+  if(isEnabled()){
     Display* dpy=(Display*)getApp()->getDisplay();
     FXID d=FMQDCPeek::drawable(dc);
     GC gc=FMQDCPeek::gc(dc);

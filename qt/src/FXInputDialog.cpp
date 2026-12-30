@@ -43,7 +43,7 @@
 #include "FXVerticalFrame.h"
 #include "FXInputDialog.h"
 /* fox-made-qt: the dialog runs as Qt's input dialog (motif-on-qt's
- * mq_input_dialog) unless MOTIFQT_TOOLKIT_DIALOGS=1; see execute() */
+ * mq_input_dialog); see execute() */
 #include <stdlib.h>
 #include <stdio.h>
 #include <mq_dialogs.h>
@@ -146,35 +146,29 @@ static FXLabel *fmq_prompt(FXWindow *w){
   }
 
 FXuint FXInputDialog::execute(FXuint placement){
-  if(mq_use_qt_dialogs()){	// fox-made-qt
-    FXLabel *label=fmq_prompt(this);
-    FXString prompt=label ? label->getText() : FXString::null;
-    FXWindow *owner=getOwner();
-    Window parent=(owner && owner->getShell()->id()) ? (Window)owner->getShell()->id() : 0;
-    for(;;){
-      char *t=mq_input_dialog((Display*)getApp()->getDisplay(),parent,getTitle().text(),prompt.text(),
-                              input->getText().text(),(options&INPUTDIALOG_PASSWORD) ? MQ_INPUT_PASSWORD : 0);
-      if(!t) return FALSE;
-      input->setText(t);
-      free(t);
-      /* numbers as FOX's own dialog takes them (onCmdAccept): asked again
-       * until one in range is given */
-      if(options&INPUTDIALOG_INTEGER){
-        FXint i;
-        if(sscanf(input->getText().text(),"%d",&i)!=1 || (limlo<=limhi && (i<limlo || limhi<i))){ getApp()->beep(); continue; }
-        }
-      else if(options&INPUTDIALOG_REAL){
-        FXdouble d;
-        if(sscanf(input->getText().text(),"%lf",&d)!=1 || (limlo<=limhi && (d<limlo || limhi<d))){ getApp()->beep(); continue; }
-        }
-      return TRUE;
+  // fox-made-qt: Qt's input dialog
+  FXLabel *label=fmq_prompt(this);
+  FXString prompt=label ? label->getText() : FXString::null;
+  FXWindow *owner=getOwner();
+  Window parent=(owner && owner->getShell()->id()) ? (Window)owner->getShell()->id() : 0;
+  for(;;){
+    char *t=mq_input_dialog((Display*)getApp()->getDisplay(),parent,getTitle().text(),prompt.text(),
+                            input->getText().text(),(options&INPUTDIALOG_PASSWORD) ? MQ_INPUT_PASSWORD : 0);
+    if(!t) return FALSE;
+    input->setText(t);
+    free(t);
+    /* numbers as FOX's own dialog takes them (onCmdAccept): asked again
+     * until one in range is given */
+    if(options&INPUTDIALOG_INTEGER){
+      FXint i;
+      if(sscanf(input->getText().text(),"%d",&i)!=1 || (limlo<=limhi && (i<limlo || limhi<i))){ getApp()->beep(); continue; }
       }
+    else if(options&INPUTDIALOG_REAL){
+      FXdouble d;
+      if(sscanf(input->getText().text(),"%lf",&d)!=1 || (limlo<=limhi && (d<limlo || limhi<d))){ getApp()->beep(); continue; }
+      }
+    return TRUE;
     }
-  create();
-  input->setFocus();
-  input->selectAll();
-  show(placement);
-  return getApp()->runModalFor(this);
   }
 
 

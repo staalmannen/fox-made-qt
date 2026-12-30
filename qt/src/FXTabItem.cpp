@@ -205,7 +205,7 @@ long FXTabItem::onPaint(FXObject*,FXSelector,void* ptr){
   dc.fillRectangle(ev->rect.x,ev->rect.y,ev->rect.w,ev->rect.h);
   // fox-made-qt: Qt's tab shape, selected when this is the bar's current tab
   bool fmq_drawn=false;
-  if(fmq_look_on() && getParent()->isMemberOf(FXMETACLASS(FXTabBar))){
+  if(getParent()->isMemberOf(FXMETACLASS(FXTabBar))){
     FXint idx=0;
     for(FXWindow* c=getParent()->getFirst(); c && c!=this; c=c->getNext()){
       if(c->isMemberOf(FXMETACLASS(FXTabItem))) idx++;
