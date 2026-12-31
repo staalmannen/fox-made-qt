@@ -58,6 +58,16 @@ can be swapped for Qt's, one source file at a time, without touching
   back from FOX's pixmaps with their shape masks.
 - **Tooltips**: `FXToolTip` shows Qt's tooltip (`qt/src/FXToolTip.cpp`),
   with FOX's own timing (tooltip pause and time) deciding when.
+- **Text fields**: `FXTextField` (also inside spinners, combo boxes and
+  dialogs) is a real Qt line edit filling the field's window
+  (`qt/src/FXTextField.cpp`, with motif-on-qt's `mq_widgets.h`): Qt's
+  editing, selection, clipboard, undo, context menu and input methods.
+  FOX keeps the widget: what is typed becomes its contents through
+  SEL_VERIFY (a target can still refuse it) and SEL_CHANGED, Return sends
+  SEL_COMMAND, Tab moves FOX's focus, data targets update, and text,
+  cursor, colours, justification, password and integer/real modes the
+  program sets show. A static combo box's field stays FOX's. Keys typed
+  into the field no longer reach a target's SEL_KEYPRESS handler.
 - **Look**: FOX's colours (base, field, text, selection, tooltip, edges)
   default to Qt's palette (`qt/src/FXRegistry.cpp`) unless a foxrc sets
   them; FOX never writes them back to the user's settings. Buttons,

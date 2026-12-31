@@ -40,11 +40,13 @@ real X11 build: `tools/compare.sh adie/adie` (Xvfb, ImageMagick).
   (fmq_look_mdi_button; in the menu bar Qt's MDI controls), FXDockTitle.cpp
   dock titles, FXDCWindow.cpp focus rectangles (drawFocusRectangle),
   FXKnob.cpp the knob as a dial, FXRealSlider.cpp its slider,
-  FXOptionMenu.cpp a combo box face.
+  FXOptionMenu.cpp a combo box face, FXTextField.cpp text fields as Qt
+  line edits (mq_widgets.h; edits arrive by a SEL_CHORE).
   Start each from the upstream
   file and mark our changes
 - `tests/filedialog.cpp`, `tests/dialogs.cpp`, `tests/menus.cpp`,
-  `tests/tooltips.cpp` FOX's dialog, menu and tooltip API on Qt's
+  `tests/tooltips.cpp`, `tests/textfield.cpp` FOX's dialog, menu,
+  tooltip and text field API on Qt's
 - `tests/greyicon.cpp` our check through FOX's API; smoke tests run FOX's
   apps and test programs headless
 - `tools/compare.sh` real X11 build vs ours

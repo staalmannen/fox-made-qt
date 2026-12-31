@@ -79,3 +79,7 @@
   replaced.
 - xfe's foxhacks.cpp replaces FOX's widget drawing with its own theme, so
   the Qt look does not reach xfe.
+- FOX drops ClientMessages it does not know, so a Qt text field calls back
+  (mq_line_edit_set_notify) and the callback only adds a FOX chore; the
+  chore (SEL_CHORE on the field, through onCmdInsertString) takes the text
+  with SEL_VERIFY and SEL_CHANGED as FOX's own typing does.
