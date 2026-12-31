@@ -21,7 +21,9 @@ xft=$(PKG_CONFIG_PATH="$pcpath" pkg-config --cflags xft 2>/dev/null)
 cppflags="-I$includedir -I$mqincludedir${xft:+ $xft}${CPPFLAGS:+ $CPPFLAGS}"
 ldflags="-L$libdir -L$mqlibdir${LDFLAGS:+ $LDFLAGS}"
 path="$libdir/bin:$PATH"
-qtfirst="-Wl,--allow-multiple-definition -Wl,--whole-archive $libdir/libFOX-1.6-qtlook.a -Wl,--no-whole-archive"
+# all of FOX, whole, then what it needs (configure's C test programs link it)
+foxlibs=$("$libdir/bin/fox-config" --libs 2>/dev/null)
+qtfirst="-Wl,--allow-multiple-definition -Wl,--whole-archive $libdir/libFOX-1.6-qtlook.a -Wl,--no-whole-archive $foxlibs -lstdc++"
 if [ $# -eq 0 ]; then
   printf 'export CPPFLAGS="%s"\n' "$cppflags"
   printf 'export LDFLAGS="%s"\n' "$ldflags"

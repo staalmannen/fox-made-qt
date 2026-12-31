@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
-"""Make libFOX-1.6-qtlook.a from libFOX-1.6.a: the members that hold FOX's
-painting (onPaint, draw* functions; FXPopup::popup, the Qt menus), with
-every other global symbol made weak.
+"""Make libFOX-1.6-qtlook.a from libFOX-1.6.a: all of FOX, with every
+global symbol weak but FOX's painting (onPaint, draw* functions;
+FXPopup::popup, the Qt menus).
 
 A program that redefines FOX functions at link time (xfe's foxhacks.cpp and
 moderncontrols.cpp, linked with --allow-multiple-definition) links it first,
 whole (-Wl,--whole-archive -lFOX-1.6-qtlook -Wl,--no-whole-archive in
 LDFLAGS): fox-made-qt's painting, which is Qt's, then comes before the
 program's copies and wins, while its redefinitions of anything else (key
-handling, settings files ...) still win over the weak symbols. Looks are
-Qt's, behaviour stays the program's.
+handling, settings files ...) still win over the weak symbols, whatever
+the link order (all of FOX is in it, so no plain libFOX member, with
+strong copies of what the program replaces, gets linked). Looks are Qt's,
+behaviour stays the program's.
 
 usage: qtlook.py libFOX-1.6.a out.a nm objcopy ar c++filt
 """
@@ -36,8 +38,6 @@ try:
             continue
         names = subprocess.run([cxxfilt], input='\n'.join(syms), capture_output=True, text=True).stdout.splitlines()
         keep = {s for s, n in zip(syms, names) if KEEP.search(n) and not SKIP.search(n)}
-        if not keep:
-            continue
         weak = os.path.join(tmp, o + '.weak')
         with open(weak, 'w') as f:
             f.write('\n'.join(s for s in syms if s not in keep) + '\n')
