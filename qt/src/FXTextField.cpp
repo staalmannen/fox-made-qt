@@ -132,7 +132,8 @@ FmqField* fmq_field(const FXTextField* f) {
 
 void fmq_create(FXTextField* f) {
   fmq_forget(f);
-  if(!f->isEditable() && dynamic_cast<FXComboBox*>(f->getParent())) return;
+  // FOX's metaclass, not dynamic_cast: programs may be built without RTTI
+  if(!f->isEditable() && f->getParent() && f->getParent()->isMemberOf(FXMETACLASS(FXComboBox))) return;
   MqLineEdit* e=mq_line_edit_new((Display*)f->getApp()->getDisplay(),(Window)f->id());
   if(!e) return;
   mq_line_edit_set_notify(e,fmq_notify,f);
