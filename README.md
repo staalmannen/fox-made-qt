@@ -68,6 +68,15 @@ can be swapped for Qt's, one source file at a time, without touching
   cursor, colours, justification, password and integer/real modes the
   program sets show. A static combo box's field stays FOX's. Keys typed
   into the field no longer reach a target's SEL_KEYPRESS handler.
+- **Lists**: `FXList` is a Qt list view laid over the list's window
+  (`qt/src/FXList.cpp`, with motif-on-qt's `mq_widgets.h`): item text,
+  icons, selected and disabled items, Qt's scroll bars. FOX keeps the
+  items, the selection and the scroll position; a click on a row is
+  replayed as FOX's own mouse events on that item, so the selection modes,
+  Shift/Ctrl, `SEL_CLICKED`/`SEL_DOUBLECLICKED`/`SEL_COMMAND` and the
+  target's messages are FOX's. Subclasses (`FXColorList`), lists with items
+  of other classes and lists in popups (combo boxes, list boxes) stay
+  FOX-drawn. A script finds a list by its help text.
 - **Text**: `FXText` without syntax colours (text editors, viewers) is a
   real Qt plain text edit (`qt/src/FXText.cpp`). FOX keeps its buffer,
   cursor and selection: what is typed comes back as `insertText`,

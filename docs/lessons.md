@@ -93,3 +93,6 @@
 - FOX buttons take the keyboard focus when clicked (FXButton::canFocus),
   toolbar buttons too: after a click on Adie's Undo button the keys go to
   the button, with genuine FOX as here.
+- make does not track motif-on-qt's installed headers: after a struct in
+  `mq_widgets.h` changes (MqListItem gained icon fields), delete the .o
+  files of the overlays that use it, or they crash on the old layout.
