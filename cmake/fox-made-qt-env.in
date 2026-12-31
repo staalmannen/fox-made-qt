@@ -6,6 +6,11 @@
 #
 # fox-config, the FOX headers and -lFOX-1.6 come from fox-made-qt; -lX11,
 # -lXext, -lXft (and pkg-config x11, xft) resolve to motif-on-qt's.
+#
+# FMQ_QT_FIRST_LDFLAGS: for programs that redefine FOX functions at link
+# time (xfe), add it to LDFLAGS (before the program's objects): FOX's
+# painting, which is Qt's here, then wins over the program's copies, its
+# other redefinitions still win (libFOX-1.6-qtlook.a, tools/qtlook.py).
 libdir="@FMQ_LIBDIR@"
 includedir="@FMQ_INCLUDEDIR@"
 mqlibdir="@MQ_LIBDIR@"
@@ -16,11 +21,13 @@ xft=$(PKG_CONFIG_PATH="$pcpath" pkg-config --cflags xft 2>/dev/null)
 cppflags="-I$includedir -I$mqincludedir${xft:+ $xft}${CPPFLAGS:+ $CPPFLAGS}"
 ldflags="-L$libdir -L$mqlibdir${LDFLAGS:+ $LDFLAGS}"
 path="$libdir/bin:$PATH"
+qtfirst="-Wl,--allow-multiple-definition -Wl,--whole-archive $libdir/libFOX-1.6-qtlook.a -Wl,--no-whole-archive"
 if [ $# -eq 0 ]; then
   printf 'export CPPFLAGS="%s"\n' "$cppflags"
   printf 'export LDFLAGS="%s"\n' "$ldflags"
   printf 'export PKG_CONFIG_PATH="%s"\n' "$pcpath"
   printf 'export PATH="%s"\n' "$path"
+  printf 'export FMQ_QT_FIRST_LDFLAGS="%s"\n' "$qtfirst"
   exit 0
 fi
-CPPFLAGS="$cppflags" LDFLAGS="$ldflags" PKG_CONFIG_PATH="$pcpath" PATH="$path" exec "$@"
+CPPFLAGS="$cppflags" LDFLAGS="$ldflags" PKG_CONFIG_PATH="$pcpath" PATH="$path" FMQ_QT_FIRST_LDFLAGS="$qtfirst" exec "$@"

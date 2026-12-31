@@ -196,7 +196,7 @@ viewer, package and archive tools) builds unmodified:
 
 ```bash
 eval "$(fox-made-qt-env)"
-LDFLAGS="$LDFLAGS -Wl,--allow-multiple-definition" ./configure --disable-sn --without-xrandr
+LDFLAGS="$LDFLAGS $FMQ_QT_FIRST_LDFLAGS" ./configure --disable-sn --without-xrandr
 ```
 
 `fox-made-qt-env` (installed in `bin/`) puts fox-config first on PATH and
@@ -205,10 +205,16 @@ sets CPPFLAGS, LDFLAGS and PKG_CONFIG_PATH for fox-made-qt and motif-on-qt;
 
 - `--disable-sn` (startup notification needs xcb) and `--without-xrandr`
   (the real client library) leave out X extensions;
-- `--allow-multiple-definition`: xfe redefines about a hundred FOX
-  functions in its `foxhacks.cpp`, which a shared libFOX lets it do; with
-  the static one the linker keeps the program's copy, as the shared library
-  would.
+- `$FMQ_QT_FIRST_LDFLAGS`: xfe redefines FOX functions in its
+  `foxhacks.cpp` (behaviour: keys, focus, settings files, drag and drop)
+  and `moderncontrols.cpp` (its own painting of buttons, check boxes,
+  scroll bars, tabs, menus ...), which a shared libFOX lets it do. These
+  flags allow the multiple definitions and link `libFOX-1.6-qtlook.a`
+  first and whole: FOX's painting functions there (`onPaint`, `draw*`,
+  `FXPopup::popup`), which are Qt's, are strong and come first, so they
+  win; everything else in it is weak, so xfe's behaviour changes win. xfe
+  then has Qt's menus, controls, tree and text fields, with its own
+  behaviour (`tools/qtlook.py` makes the archive at build time).
 
 ## Running headless
 

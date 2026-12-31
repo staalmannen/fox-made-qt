@@ -102,6 +102,22 @@ ExternalProject_Add (fox
   BUILD_ALWAYS 1
   LOG_CONFIGURE 1)
 
+# libFOX-1.6-qtlook.a: FOX's painting members with all but the painting
+# functions weak (tools/qtlook.py), for programs that redefine FOX
+# functions at link time (xfe): linked first and whole, Qt's looks win and
+# the program's other redefinitions still do (fox-made-qt-env's
+# FMQ_QT_FIRST_LDFLAGS)
+find_package (Python3 REQUIRED COMPONENTS Interpreter)
+find_program (FMQ_CXXFILT NAMES c++filt llvm-cxxfilt REQUIRED)
+set (FMQ_QTLOOK "${CMAKE_BINARY_DIR}/libFOX-1.6-qtlook.a")
+add_custom_command (OUTPUT "${FMQ_QTLOOK}"
+  COMMAND Python3::Interpreter ${CMAKE_SOURCE_DIR}/tools/qtlook.py "${FOX_SRC}/src/.libs/libFOX-1.6.a"
+          "${FMQ_QTLOOK}" ${CMAKE_NM} ${CMAKE_OBJCOPY} ${CMAKE_AR} ${FMQ_CXXFILT}
+  DEPENDS fox "${FOX_SRC}/src/.libs/libFOX-1.6.a" ${CMAKE_SOURCE_DIR}/tools/qtlook.py
+  COMMENT "libFOX-1.6-qtlook.a")
+add_custom_target (qtlook ALL DEPENDS "${FMQ_QTLOOK}")
+install (FILES "${FMQ_QTLOOK}" DESTINATION "${FMQ_LIBDIR}")
+
 # "cmake --install build" (DESTDIR honoured) runs FOX's own make install.
 # The installed fox.pc then gets -L${libdir} (upstream assumes /usr/lib)
 # and its private libraries in Libs: libFOX is static only, so a plain
