@@ -441,16 +441,16 @@ void fmq_notify(MqTree*,int what,int row,void *data){
   list->getApp()->addChore(list,FXTreeList::ID_LOOKUPTIMER,&fmq_tag);
   }
 
+// FXTreeList itself, or a subclass that leaves painting to it (no SEL_PAINT
+// in its own message maps: FXDirList, xfe's DirList); items of any class
+// (subclasses that only add data, as file managers' items do; one that
+// overrides draw shows as text and icons)
 bool fmq_wanted(FXTreeList *list){
-  if(list->getMetaClass()!=&FXTreeList::metaClass || !list->id()) return false;
+  if(!list->id()) return false;
+  for(const FXMetaClass *mc=list->getMetaClass(); mc && mc!=&FXTreeList::metaClass; mc=mc->getBaseClass())
+    if(mc->search(FXSEL(SEL_PAINT,0))) return false;
   FXWindow *shell=list->getShell();
   if(shell && shell->isMemberOf(FXMETACLASS(FXPopup))) return false;
-  for(FXTreeItem *i=list->getFirstItem(); i; ){
-    if(i->getMetaClass()!=&FXTreeItem::metaClass) return false;
-    if(i->getFirst()){ i=i->getFirst(); continue; }
-    while(!i->getNext() && i->getParent()) i=i->getParent();
-    i=i->getNext();
-    }
   return true;
   }
 
@@ -603,7 +603,16 @@ FXDEFMAP(FXTreeList) FXTreeListMap[]={
 
 
 // Object implementation
-FXIMPLEMENT(FXTreeList,FXScrollArea,FXTreeListMap,ARRAYNUMBER(FXTreeListMap))
+// fox-made-qt: FXIMPLEMENT written out, so SEL_PAINT reaches Qt before any
+// onPaint: a program that redefines FXTreeList::onPaint (xfe's
+// moderncontrols.cpp, linked first) still gets the Qt tree
+FXObject* FXTreeList::manufacture(){return new FXTreeList;}
+const FXMetaClass FXTreeList::metaClass("FXTreeList",FXTreeList::manufacture,&FXScrollArea::metaClass,FXTreeListMap,ARRAYNUMBER(FXTreeListMap),sizeof(FXTreeList::FXMapEntry));
+long FXTreeList::handle(FXObject* sender,FXSelector sel,void* ptr){
+  if(sel==FXSEL(SEL_PAINT,0) && fmq_sync(this)) return 1;
+  const FXMapEntry* me=(const FXMapEntry*)metaClass.search(sel);
+  return me ? (this->* me->func)(sender,sel,ptr) : FXScrollArea::handle(sender,sel,ptr);
+  }
 
 
 /*******************************************************************************/

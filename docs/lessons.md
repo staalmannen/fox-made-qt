@@ -98,3 +98,10 @@
   files of the overlays that use it, or they crash on the old layout.
 - In an overlay, standard headers go with the other includes at the top:
   further down the file is inside `namespace FX` (std then breaks).
+- xfe redefines about 30 FOX functions at link time (`foxhacks.cpp`,
+  `moderncontrols.cpp`, linked with --allow-multiple-definition and first,
+  so its copies win): `onPaint` of buttons, check boxes, scroll bars, tabs,
+  text fields, tree lists ..., `FXApp::dispatchEvent`, `FXPopup::popup`,
+  `FXRegistry::read`. A Qt hook inside one of those never runs in xfe.
+  Hooks that must hold go in the class's `handle()` (FXIMPLEMENT written
+  out), which xfe does not redefine.

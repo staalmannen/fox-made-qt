@@ -88,8 +88,13 @@ can be swapped for Qt's, one source file at a time, without touching
   items. FOX keeps the items, which are expanded and selected, and the
   scroll position; a click is replayed as FOX's own mouse events on the
   item, and the arrows expand and collapse through FOX (`SEL_EXPANDED`,
-  `SEL_COLLAPSED`). Subclasses (`FXDirList`, xfe's own), trees with items of
-  other classes and trees in popups (`FXTreeListBox`) stay FOX-drawn.
+  `SEL_COLLAPSED`). Subclasses that leave painting to `FXTreeList` (no
+  `SEL_PAINT` in their message maps: `FXDirList`, xfe's folder tree) and
+  items of any class are shown too (an item class that draws itself
+  shows as text and icons); subclasses that paint, and trees in popups
+  (`FXTreeListBox`), stay FOX-drawn. The tree and text field hooks sit in
+  the class's `handle()`, before `onPaint`, so they hold in programs that
+  redefine FOX's `onPaint` functions (xfe's `moderncontrols.cpp`).
 - **Text**: `FXText` without syntax colours (text editors, viewers) is a
   real Qt plain text edit (`qt/src/FXText.cpp`). FOX keeps its buffer,
   cursor and selection: what is typed comes back as `insertText`,

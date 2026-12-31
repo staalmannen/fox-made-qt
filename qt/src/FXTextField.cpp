@@ -251,7 +251,16 @@ FXDEFMAP(FXTextField) FXTextFieldMap[]={
 
 
 // Object implementation
-FXIMPLEMENT(FXTextField,FXFrame,FXTextFieldMap,ARRAYNUMBER(FXTextFieldMap))
+// fox-made-qt: FXIMPLEMENT written out, so SEL_PAINT updates the Qt line
+// edit before any onPaint: a program that redefines FXTextField::onPaint
+// (xfe's moderncontrols.cpp, linked first) still gets the field's text
+FXObject* FXTextField::manufacture(){return new FXTextField;}
+const FXMetaClass FXTextField::metaClass("FXTextField",FXTextField::manufacture,&FXFrame::metaClass,FXTextFieldMap,ARRAYNUMBER(FXTextFieldMap),sizeof(FXTextField::FXMapEntry));
+long FXTextField::handle(FXObject* sender,FXSelector sel,void* ptr){
+  if(sel==FXSEL(SEL_PAINT,0) && fmq_field(this)){ fmq_push(this); return 1; }
+  const FXMapEntry* me=(const FXMapEntry*)metaClass.search(sel);
+  return me ? (this->* me->func)(sender,sel,ptr) : FXFrame::handle(sender,sel,ptr);
+  }
 
 
 // Delimiters
