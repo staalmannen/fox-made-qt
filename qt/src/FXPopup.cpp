@@ -37,6 +37,8 @@
 #include "FXApp.h"
 #include "FXDCWindow.h"
 #include "FXPopup.h"
+#include "FXObjectList.h"
+#include "FXList.h"
 // fox-made-qt: menu panes run as Qt menus (motif-on-qt's mq_menus.h)
 #include "FXMenuCaption.h"
 #include "FXMenuCommand.h"
@@ -153,8 +155,18 @@ static void fmq_set_icon(MqMenu *m,int id,FXIcon *ic){
   mq_menu_set_icon(m,id,&argb[0],w,h);
   }
 
+// a combo box's or list box's drop-down: a pane holding only a list
+static FXList* fmq_list_pane(FXWindow *pane){
+  FXWindow *c=pane ? pane->getFirst() : NULL;
+  while(c && !c->shown()) c=c->getNext();
+  if(!c || !c->isMemberOf(FXMETACLASS(FXList))) return NULL;
+  for(FXWindow *k=c->getNext(); k; k=k->getNext()) if(k->shown()) return NULL;
+  return ((FXList*)c)->getNumItems()>0 ? (FXList*)c : NULL;
+  }
+
 static FXbool fmq_known(FXWindow *pane,FXint depth=0){
   if(!pane || depth>8) return FALSE;
+  if(depth==0 && fmq_list_pane(pane)) return TRUE;
   FXint n=0;
   for(FXWindow *c=pane->getFirst(); c; c=c->getNext()){
     if(!c->shown()) continue;
@@ -216,7 +228,33 @@ static void fmq_finish(FXPopup *pane,FXWindow *item){
   if(tgt) tgt->tryHandle(item,FXSEL(SEL_COMMAND,msg),(void*)val);
   }
 
+// a list's drop-down as a Qt menu of its items, the current one checked; the
+// choice goes to the list's target as FOX's own list sends it (SEL_COMMAND
+// with the index: the combo box or list box takes the text and unposts)
+static void fmq_run_list(FXPopup *pane,FXList *list,FXint x,FXint y,FXint w){
+  MqMenu *m=mq_menu_new();
+  FXint cur=list->getCurrentItem();
+  for(FXint i=0; i<list->getNumItems(); i++){
+    int fl=MQ_MENU_CHECK|(i==cur ? MQ_MENU_CHECKED : 0)|(list->isItemEnabled(i) ? 0 : MQ_MENU_DISABLED);
+    mq_menu_add_item(m,list->getItemText(i).text(),NULL,fl,i);
+    fmq_set_icon(m,i,list->getItemIcon(i));
+    }
+  pane->getApp()->repaint();
+  int r=mq_menu_popup((Display*)pane->getApp()->getDisplay(),m,x,y,w>1?w:0,-1,NULL,0,-1);
+  mq_menu_free(m);
+  if(r>=0 && r<list->getNumItems()){
+    list->setCurrentItem(r,FALSE);
+    list->killSelection(FALSE);
+    list->selectItem(r,FALSE);
+    if(list->getTarget()) list->getTarget()->tryHandle(list,FXSEL(SEL_COMMAND,list->getSelector()),(void*)(FXival)r);
+    if(pane->shown()) fmq_finish(pane,NULL);
+    return;
+    }
+  fmq_finish(pane,NULL);
+  }
+
 static void fmq_run(FXPopup *pane,FXWindow *grabto,FXint x,FXint y,FXint w){
+  if(FXList *list=fmq_list_pane(pane)){ fmq_run_list(pane,list,x,y,w); return; }
   std::vector<FXWindow*> items;
   MqMenu *m=mq_menu_new();
   fmq_build(m,pane,items);

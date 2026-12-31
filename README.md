@@ -53,9 +53,14 @@ can be swapped for Qt's, one source file at a time, without touching
   checks, radios, separators, captions, disabled items and cascades.
   Moving across the menu bar, or Left and Right, opens the next title's
   menu. The chosen item then does what a click in FOX's pane does (unpost,
-  toggle, its command), so programs see no difference. Panes holding other
-  widgets (colour wells, lists) stay FOX's. Item icons are shown, read
-  back from FOX's pixmaps with their shape masks.
+  toggle, its command), so programs see no difference. Item icons are
+  shown, read back from FOX's pixmaps with their shape masks.
+- **Combo boxes and list boxes**: a drop-down that holds only a list
+  (`FXComboBox`, `FXListBox`, and programs' own boxes built the same way)
+  runs as a Qt menu of the list's items, icons included, the current one
+  checked. The choice reaches the box as a click in FOX's own list, so it
+  takes the text (and icon) and tells the program as before. Panes holding
+  other widgets (colour wells, trees, extra buttons) stay FOX's.
 - **Tooltips**: `FXToolTip` shows Qt's tooltip (`qt/src/FXToolTip.cpp`),
   with FOX's own timing (tooltip pause and time) deciding when.
 - **Text fields**: `FXTextField` (also inside spinners, combo boxes and

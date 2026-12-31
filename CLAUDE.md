@@ -29,7 +29,8 @@ real X11 build: `tools/compare.sh adie/adie` (Xvfb, ImageMagick).
   FXMessageBox, FXColorDialog and FXFontDialog as Qt's dialogs;
   FXMessageBox.cpp tells it the kind, FXInputDialog.cpp its own execute,
   FXFontDialog.cpp keeps the Qt font choice; FXPopup.cpp runs menu
-  panes as Qt menus; FXToolTip.cpp shows Qt tooltips; FXRegistry.cpp gives
+  panes, and combo / list box drop-downs (a pane holding only a list), as
+  Qt menus; FXToolTip.cpp shows Qt tooltips; FXRegistry.cpp gives
   Qt's palette as FOX's colours, FXFrame.cpp/FXPacker.cpp (fmq_look.h) draw
   frames with Qt's style, FXCheckButton/FXRadioButton/FXScrollBar.cpp
   their indicators and bars, FXSlider/FXArrowButton/FXMenuButton.cpp sliders
@@ -48,7 +49,7 @@ real X11 build: `tools/compare.sh adie/adie` (Xvfb, ImageMagick).
   Start each from the upstream
   file and mark our changes
 - `tests/filedialog.cpp`, `tests/dialogs.cpp`, `tests/menus.cpp`,
-  `tests/tooltips.cpp`, `tests/textfield.cpp`, `tests/text.cpp`, `tests/lists.cpp`, `tests/trees.cpp` FOX's dialog, menu,
+  `tests/tooltips.cpp`, `tests/textfield.cpp`, `tests/text.cpp`, `tests/lists.cpp`, `tests/trees.cpp`, `tests/combos.cpp` FOX's dialog, menu,
   tooltip and text field API on Qt's
 - `tests/greyicon.cpp` our check through FOX's API; smoke tests run FOX's
   apps and test programs headless
