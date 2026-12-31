@@ -43,6 +43,10 @@
 
 // fox-made-qt: expander boxes drawn as Qt's branch indicators (fmq_look.h)
 #include "fmq_look.h"
+#include "FXPopup.h"
+#include <map>
+#include <vector>
+#include <mq_widgets.h>   // fox-made-qt: Qt tree view
 
 
 /*
@@ -357,12 +361,227 @@ FXTreeItem::~FXTreeItem(){
 /*******************************************************************************/
 
 // Map
+
+/*******************************************************************************/
+
+// fox-made-qt: FXTreeList as a Qt tree view (mq_widgets.h' MqTree), laid over
+// the list's own window (and its scroll bars). FOX keeps the items, which are
+// expanded and selected, and the scroll position; the view shows the
+// expanded items' children, their text, icons, selected and disabled state.
+// A click comes back as a chore and is replayed as FOX's own mouse events at
+// the item's icon / text, so FOX's selection modes, Shift/Ctrl and the
+// target's messages are FOX's; an arrow expands or collapses through
+// expandTree / collapseTree (SEL_EXPANDED / SEL_COLLAPSED). Subclasses
+// (FXDirList), items of other classes and lists in popups stay FOX-drawn.
+namespace {
+struct FmqTreeEv { int what,row; };
+struct FmqTree { MqTree *t; int top; bool dbl; std::vector<FXTreeItem*> rows; std::vector<FmqTreeEv> q; };
+std::map<const FXTreeList*,FmqTree>& fmq_trees=*new std::map<const FXTreeList*,FmqTree>;   // never destroyed
+struct FmqIcon { FXID id; std::vector<unsigned int> argb; };
+std::map<const FXIcon*,FmqIcon>& fmq_icons=*new std::map<const FXIcon*,FmqIcon>;
+char fmq_tag;
+
+long fmq_rgb(FXColor c){ return ((long)FXREDVAL(c)<<16)|(FXGREENVAL(c)<<8)|FXBLUEVAL(c); }
+
+// an icon's pixels: FOX keeps only the X pixmap and its shape mask
+struct FMQIconPeek : public FXIcon { static FXID shape_of(const FXIcon *i){ return ((const FMQIconPeek*)i)->shape; } };
+// an item's place in the content (layout() sets it)
+struct FMQItemPeek : public FXTreeItem { static FXint x_of(const FXTreeItem *i){ return ((const FMQItemPeek*)i)->x; }
+                                         static FXint y_of(const FXTreeItem *i){ return ((const FMQItemPeek*)i)->y; } };
+
+const FmqIcon* fmq_icon(FXIcon *ic){
+  if(!ic || !ic->id() || ic->getWidth()<=0 || ic->getHeight()<=0) return NULL;
+  std::map<const FXIcon*,FmqIcon>::iterator it=fmq_icons.find(ic);
+  if(it!=fmq_icons.end() && it->second.id==ic->id()) return &it->second;
+  Display *dpy=(Display*)ic->getApp()->getDisplay();
+  FXint w=ic->getWidth(),h=ic->getHeight();
+  XImage *img=XGetImage(dpy,(Drawable)ic->id(),0,0,w,h,AllPlanes,ZPixmap);
+  if(!img) return NULL;
+  FXID shape=FMQIconPeek::shape_of(ic);
+  XImage *mask=shape ? XGetImage(dpy,(Drawable)shape,0,0,w,h,1,ZPixmap) : NULL;
+  FmqIcon& d=fmq_icons[ic];
+  d.id=ic->id();
+  d.argb.assign((size_t)w*h,0u);
+  for(FXint y=0; y<h; y++){
+    for(FXint x=0; x<w; x++){
+      unsigned long p=XGetPixel(img,x,y);
+      FXbool opaque=!mask || XGetPixel(mask,x,y)!=0;
+      d.argb[(size_t)y*w+x]=opaque ? (0xff000000u|(unsigned int)(p&0xffffff)) : 0u;
+      }
+    }
+  XDestroyImage(img);
+  if(mask) XDestroyImage(mask);
+  return &d;
+  }
+
+// the items shown, in order: children of expanded items only
+FXTreeItem* fmq_next_shown(const FXTreeList *list,FXTreeItem *item){
+  if(!item) return list->getFirstItem();
+  if(item->getFirst() && item->isExpanded()) return item->getFirst();
+  while(!item->getNext() && item->getParent()) item=item->getParent();
+  return item->getNext();
+  }
+
+void fmq_forget(const FXTreeList *list){
+  std::map<const FXTreeList*,FmqTree>::iterator it=fmq_trees.find(list);
+  if(it==fmq_trees.end()) return;
+  mq_tree_destroy(it->second.t);
+  fmq_trees.erase(it);
+  }
+
+void fmq_notify(MqTree*,int what,int row,void *data){
+  FXTreeList *list=(FXTreeList*)data;
+  std::map<const FXTreeList*,FmqTree>::iterator it=fmq_trees.find(list);
+  if(it==fmq_trees.end()) return;
+  FmqTreeEv ev={what,row};
+  std::vector<FmqTreeEv>& q=it->second.q;
+  int w=what&MQ_LIST_WHAT_MASK;
+  if(!q.empty() && (w==MQ_LIST_DRAGGED || w==MQ_LIST_SCROLLED) && (q.back().what&MQ_LIST_WHAT_MASK)==w) q.back()=ev;
+  else q.push_back(ev);
+  list->getApp()->addChore(list,FXTreeList::ID_LOOKUPTIMER,&fmq_tag);
+  }
+
+bool fmq_wanted(FXTreeList *list){
+  if(list->getMetaClass()!=&FXTreeList::metaClass || !list->id()) return false;
+  FXWindow *shell=list->getShell();
+  if(shell && shell->isMemberOf(FXMETACLASS(FXPopup))) return false;
+  for(FXTreeItem *i=list->getFirstItem(); i; ){
+    if(i->getMetaClass()!=&FXTreeItem::metaClass) return false;
+    if(i->getFirst()){ i=i->getFirst(); continue; }
+    while(!i->getNext() && i->getParent()) i=i->getParent();
+    i=i->getNext();
+    }
+  return true;
+  }
+
+// shows the tree in Qt; false: FOX draws it
+bool fmq_sync(FXTreeList *list){
+  std::map<const FXTreeList*,FmqTree>::iterator it=fmq_trees.find(list);
+  if(!fmq_wanted(list)){
+    if(it!=fmq_trees.end()) fmq_forget(list);
+    return false;
+    }
+  Display *dpy=(Display*)list->getApp()->getDisplay();
+  if(it!=fmq_trees.end() && mq_tree_parent(it->second.t)!=(Window)list->id()){ fmq_forget(list); it=fmq_trees.end(); }
+  if(it==fmq_trees.end()){
+    MqTree *t=mq_tree_new(dpy,(Window)list->id());
+    if(!t) return false;
+    FmqTree d; d.t=t; d.top=-1; d.dbl=false;
+    it=fmq_trees.insert(std::make_pair((const FXTreeList*)list,d)).first;
+    mq_tree_set_notify(t,fmq_notify,list);
+    if(!list->getHelpText().empty()) mq_tree_set_name(t,list->getHelpText().text());   // for scripts
+    }
+  FmqTree& d=it->second;
+  d.rows.clear();
+  for(FXTreeItem *i=fmq_next_shown(list,NULL); i; i=fmq_next_shown(list,i)) d.rows.push_back(i);
+  FXint n=(FXint)d.rows.size();
+  std::vector<MqTreeItem> items(n);
+  std::vector<FXString> texts(n);
+  FXint top=0,ytop=-list->getYPosition();
+  bool found=false;
+  for(FXint k=0; k<n; k++){
+    FXTreeItem *i=d.rows[k];
+    texts[k]=i->getText();
+    MqTreeItem& m=items[k];
+    m.text=texts[k].text();
+    FXint depth=0;
+    for(FXTreeItem *p=i->getParent(); p; p=p->getParent()) depth++;
+    m.depth=depth;
+    m.flags=(i->isSelected() ? MQ_ITEM_SELECTED : 0)|(i->isEnabled() ? 0 : MQ_ITEM_DISABLED)
+            |(i->getFirst() || i->hasItems() ? MQ_TREE_CHILDREN : 0)|(i->isExpanded() ? MQ_TREE_OPEN : 0);
+    FXIcon *icon=i->isExpanded() ? i->getOpenIcon() : i->getClosedIcon();
+    const FmqIcon *ic=fmq_icon(icon);
+    m.icon=ic ? &ic->argb[0] : NULL;
+    m.icon_width=ic ? icon->getWidth() : 0;
+    m.icon_height=ic ? icon->getHeight() : 0;
+    if(!found && FMQItemPeek::y_of(i)+i->getHeight(list)>ytop){ top=k; found=true; }
+    }
+  FXApp *app=list->getApp();
+  mq_tree_set_enabled(d.t,list->isEnabled());
+  mq_tree_set_font_size(d.t,list->getFont()!=app->getNormalFont() ? list->getFont()->getSize()/10 : 0);
+  mq_tree_set_colors(d.t,list->getTextColor()!=app->getForeColor() ? fmq_rgb(list->getTextColor()) : -1,
+                     list->getBackColor()!=app->getBackColor() && list->getBackColor()!=FXRGB(255,255,255) ? fmq_rgb(list->getBackColor()) : -1);
+  mq_tree_set_geometry(d.t,0,0,list->getWidth(),list->getHeight());
+  mq_tree_set_visible(d.t,list->shown());
+  mq_tree_set_items(d.t,n ? &items[0] : NULL,n);
+  if(top!=d.top){ d.top=top; mq_tree_set_top(d.t,top); }
+  return true;
+  }
+
+// what the user did, as FOX's own mouse events on that item
+void fmq_flush(FXTreeList *list){
+  std::map<const FXTreeList*,FmqTree>::iterator it=fmq_trees.find(list);
+  if(it==fmq_trees.end()) return;
+  std::vector<FmqTreeEv> q;
+  q.swap(it->second.q);
+  for(size_t k=0; k<q.size(); k++){
+    it=fmq_trees.find(list);
+    if(it==fmq_trees.end()) return;
+    FmqTree& d=it->second;
+    int what=q[k].what&MQ_LIST_WHAT_MASK,row=q[k].row;
+    FXTreeItem *item=NULL;
+    if(row>=0 && row<(FXint)d.rows.size()){
+      // still in the tree and shown?
+      for(FXTreeItem *i=fmq_next_shown(list,NULL); i; i=fmq_next_shown(list,i))
+        if(i==d.rows[row]){ item=i; break; }
+      if(!item) continue;
+      }
+    if(what==MQ_LIST_SCROLLED){
+      if(item){ d.top=row; list->setPosition(list->getXPosition(),-FMQItemPeek::y_of(item)); }
+      continue;
+      }
+    if(what==MQ_TREE_OPENED || what==MQ_TREE_CLOSED){
+      if(item && (what==MQ_TREE_OPENED)!=(list->isItemExpanded(item)!=FALSE)){
+        if(what==MQ_TREE_OPENED) list->expandTree(item,TRUE); else list->collapseTree(item,TRUE);
+        }
+      list->update();
+      continue;
+      }
+    if(what==MQ_LIST_ACTIVATED){ d.dbl=true; continue; }
+    FXEvent ev=FXEvent();
+    if(item){
+      // on its icon, or its text when it has none (hitItem's code 1 or 2)
+      ev.win_x=list->getXPosition()+FMQItemPeek::x_of(item)+3;
+      ev.win_y=list->getYPosition()+FMQItemPeek::y_of(item)+item->getHeight(list)/2;
+      }
+    else{
+      ev.win_x=1;
+      ev.win_y=list->getHeight()+10000;   // below the items
+      }
+    list->translateCoordinatesTo(ev.root_x,ev.root_y,list->getRoot(),ev.win_x,ev.win_y);
+    ev.state=(q[k].what&MQ_LIST_SHIFT ? SHIFTMASK : 0)|(q[k].what&MQ_LIST_CTRL ? CONTROLMASK : 0);
+    ev.code=LEFTBUTTON;
+    ev.click_x=ev.win_x; ev.click_y=ev.win_y;
+    ev.click_button=LEFTBUTTON;
+    if(what==MQ_LIST_PRESSED){
+      ev.type=SEL_LEFTBUTTONPRESS;
+      ev.state|=LEFTBUTTONMASK;
+      ev.click_count=1;
+      list->handle(list,FXSEL(SEL_LEFTBUTTONPRESS,0),&ev);
+      }
+    else if(what==MQ_LIST_DRAGGED){
+      ev.type=SEL_MOTION;
+      ev.state|=LEFTBUTTONMASK;
+      list->handle(list,FXSEL(SEL_MOTION,0),&ev);
+      }
+    else{
+      ev.type=SEL_LEFTBUTTONRELEASE;
+      ev.click_count=d.dbl ? 2 : 1;
+      d.dbl=false;
+      list->handle(list,FXSEL(SEL_LEFTBUTTONRELEASE,0),&ev);
+      }
+    }
+  list->update();
+  }
+}
+
 FXDEFMAP(FXTreeList) FXTreeListMap[]={
   FXMAPFUNC(SEL_PAINT,0,FXTreeList::onPaint),
   FXMAPFUNC(SEL_MOTION,0,FXTreeList::onMotion),
   FXMAPFUNC(SEL_TIMEOUT,FXWindow::ID_AUTOSCROLL,FXTreeList::onAutoScroll),
   FXMAPFUNC(SEL_TIMEOUT,FXTreeList::ID_TIPTIMER,FXTreeList::onTipTimer),
   FXMAPFUNC(SEL_TIMEOUT,FXTreeList::ID_LOOKUPTIMER,FXTreeList::onLookupTimer),
+  FXMAPFUNC(SEL_CHORE,FXTreeList::ID_LOOKUPTIMER,FXTreeList::onLookupTimer),   // fox-made-qt
   FXMAPFUNC(SEL_LEFTBUTTONPRESS,0,FXTreeList::onLeftBtnPress),
   FXMAPFUNC(SEL_LEFTBUTTONRELEASE,0,FXTreeList::onLeftBtnRelease),
   FXMAPFUNC(SEL_RIGHTBUTTONPRESS,0,FXTreeList::onRightBtnPress),
@@ -462,6 +681,7 @@ void FXTreeList::create(){
 // Detach window
 void FXTreeList::detach(){
   register FXTreeItem *item=firstitem;
+  fmq_forget(this);   // fox-made-qt
   FXScrollArea::detach();
   while(item){
     item->detach();
@@ -1167,6 +1387,7 @@ long FXTreeList::onFocusOut(FXObject* sender,FXSelector sel,void* ptr){
 // Draw item list
 long FXTreeList::onPaint(FXObject*,FXSelector,void* ptr){
   FXEvent* event=(FXEvent*)ptr;
+  if(fmq_sync(this)) return 1;   // fox-made-qt: Qt draws it
   FXTreeItem* item=firstitem;
   FXTreeItem* p;
   FXint yh,xh,x,y,w,h,xp,hh;
@@ -1258,7 +1479,8 @@ long FXTreeList::onPaint(FXObject*,FXSelector,void* ptr){
   }
 
 // Zero out lookup string
-long FXTreeList::onLookupTimer(FXObject*,FXSelector,void*){
+long FXTreeList::onLookupTimer(FXObject*,FXSelector sel,void*){
+  if(FXSELTYPE(sel)==SEL_CHORE){ fmq_flush(this); return 1; }   // fox-made-qt
   lookup=FXString::null;
   return 1;
   }
@@ -2563,6 +2785,8 @@ void FXTreeList::load(FXStream& store){
 
 // Cleanup
 FXTreeList::~FXTreeList(){
+  fmq_forget(this);   // fox-made-qt
+  getApp()->removeChore(this,ID_LOOKUPTIMER);
   getApp()->removeTimeout(this,ID_TIPTIMER);
   getApp()->removeTimeout(this,ID_LOOKUPTIMER);
   clearItems(FALSE);

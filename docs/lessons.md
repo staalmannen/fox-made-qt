@@ -96,3 +96,5 @@
 - make does not track motif-on-qt's installed headers: after a struct in
   `mq_widgets.h` changes (MqListItem gained icon fields), delete the .o
   files of the overlays that use it, or they crash on the old layout.
+- In an overlay, standard headers go with the other includes at the top:
+  further down the file is inside `namespace FX` (std then breaks).

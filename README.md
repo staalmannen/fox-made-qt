@@ -77,6 +77,14 @@ can be swapped for Qt's, one source file at a time, without touching
   target's messages are FOX's. Subclasses (`FXColorList`), lists with items
   of other classes and lists in popups (combo boxes, list boxes) stay
   FOX-drawn. A script finds a list by its help text.
+- **Trees**: `FXTreeList` is a Qt tree view laid over the list's window
+  (`qt/src/FXTreeList.cpp`, with `mq_widgets.h`'s MqTree): the expanded
+  items' children, item text, open and closed icons, selected and disabled
+  items. FOX keeps the items, which are expanded and selected, and the
+  scroll position; a click is replayed as FOX's own mouse events on the
+  item, and the arrows expand and collapse through FOX (`SEL_EXPANDED`,
+  `SEL_COLLAPSED`). Subclasses (`FXDirList`, xfe's own), trees with items of
+  other classes and trees in popups (`FXTreeListBox`) stay FOX-drawn.
 - **Text**: `FXText` without syntax colours (text editors, viewers) is a
   real Qt plain text edit (`qt/src/FXText.cpp`). FOX keeps its buffer,
   cursor and selection: what is typed comes back as `insertText`,
