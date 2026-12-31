@@ -83,3 +83,13 @@
   (mq_line_edit_set_notify) and the callback only adds a FOX chore; the
   chore (SEL_CHORE on the field, through onCmdInsertString) takes the text
   with SEL_VERIFY and SEL_CHANGED as FOX's own typing does.
+
+- FXText's `replaceText` always sends SEL_REPLACED; FOX's own typing uses
+  `insertText` (SEL_INSERTED) and `removeText` (SEL_DELETED). Changes
+  taken from the Qt editor use whichever FOX itself would.
+- `addChore` keeps one chore per target and selector: pulling from Qt and
+  pushing to it use different selectors (ID_INSERT_STRING and
+  ID_INSERT_NEWLINE with SEL_CHORE), or one cancels the other.
+- FOX buttons take the keyboard focus when clicked (FXButton::canFocus),
+  toolbar buttons too: after a click on Adie's Undo button the keys go to
+  the button, with genuine FOX as here.

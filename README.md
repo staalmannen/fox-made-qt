@@ -68,6 +68,14 @@ can be swapped for Qt's, one source file at a time, without touching
   cursor, colours, justification, password and integer/real modes the
   program sets show. A static combo box's field stays FOX's. Keys typed
   into the field no longer reach a target's SEL_KEYPRESS handler.
+- **Text**: `FXText` without syntax colours (text editors, viewers) is a
+  real Qt plain text edit (`qt/src/FXText.cpp`). FOX keeps its buffer,
+  cursor and selection: what is typed comes back as `insertText`,
+  `removeText` or `replaceText` with FOX's SEL_INSERTED, SEL_DELETED,
+  SEL_REPLACED and SEL_CHANGED messages (Adie's undo works on them), Qt's
+  cursor and selection become FOX's, and the program's own commands (cut,
+  upper case, search, undo, goto line) show in Qt. Styled text (Adie's
+  syntax colouring) stays FOX's; FOX's line numbers are not shown.
 - **Look**: FOX's colours (base, field, text, selection, tooltip, edges)
   default to Qt's palette (`qt/src/FXRegistry.cpp`) unless a foxrc sets
   them; FOX never writes them back to the user's settings. Buttons,
